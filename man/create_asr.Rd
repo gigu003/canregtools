@@ -158,6 +158,10 @@ or not.}
 }
 \value{
 A data frame or tibble contains the age standard rates and CIs.
+The \code{cumur} column gives the cumulative incidence or mortality rate for
+ages 0--74 as a percentage. It is 100 times the sum of age-specific
+rates (count divided by population) weighted by the width in years of
+each age group through 70--74.
 }
 \description{
 \code{create_asr()} calculate age-standardized rates (ASRs) from object with

@@ -44,6 +44,10 @@
 #' @param collapse Logical value whether output result as asr or asrs.
 #'
 #' @return A data frame or tibble contains the age standard rates and CIs.
+#'   The `cumur` column gives the cumulative incidence or mortality rate for
+#'   ages 0--74 as a percentage. It is 100 times the sum of age-specific
+#'   rates (count divided by population) weighted by the width in years of
+#'   each age group through 70--74.
 #' @details For summary input, existing `sex = "0"` rows are retained once.
 #'   Missing overall rows are computed from available male/female rows at each
 #'   original stratum before grouping. If an overall row and both sex-specific
@@ -480,6 +484,7 @@ create_asr.fbswicd <- function(
         cumrate(
           !!event,
           !!pop,
+          eage = 75,
           sep_zero = length(age_breaks) == 19L,
           mp = 100
         )[[1]]

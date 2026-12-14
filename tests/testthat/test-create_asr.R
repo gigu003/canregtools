@@ -127,7 +127,8 @@ test_that("create_asr skips registries without ASR population denominators", {
 })
 
 test_that("create_asr supports five-year age groups with 0-4 combined", {
-  fbsw <- count_canreg(canregs[[1]], age_breaks = seq(0, 85, by = 5))
+  age_breaks <- seq(0, 85, by = 5)
+  fbsw <- count_canreg(canregs[[1]], age_breaks = age_breaks)
   asr <- create_asr(fbsw, year, sex, cancer, std = "wld85", show_pop = TRUE)
 
   expect_equal(nlevels(fbsw$fbswicd$agegrp), 18L)
@@ -160,13 +161,28 @@ test_that("create_asr supports five-year age groups with 0-4 combined", {
       decimal = 2
     )
   )
-  expect_equal(
-    observed$cumur,
-    round(
-      sum(age_data$fbs[1:14] / age_pop$rks[1:14] * 5) * 100,
-      2
+  below_75 <- age_breaks < 75
+  rates <- age_data$fbs[below_75] / age_pop$rks[below_75]
+  expect_equal(observed$cumur, round(sum(5 * rates) * 100, 2))
+})
+
+test_that("cumur includes ages 70-74 and excludes ages 75-79", {
+  for (age_breaks in list(c(0, 1, seq(5, 85, 5)), seq(0, 85, 5))) {
+    population <- data.frame(
+      year = "2021",
+      sex = "0",
+      agegrp = factor(age_breaks, levels = age_breaks),
+      rks = 1000
     )
-  )
+    counts <- population[age_breaks %in% c(70, 75), c("year", "sex", "agegrp")]
+    counts$cancer <- c("101", "103")
+    counts$fbs <- 1
+    counts$sws <- 2
+    input <- as_fbswicd(counts, population, regicode = "TEST")
+
+    expect_equal(create_asr(input, cancer, event = "fbs")$cumur, c(0.5, 0))
+    expect_equal(create_asr(input, cancer, event = "sws")$cumur, c(1, 0))
+  }
 })
 
 test_that("create_asr uses exact standard-population regrouping", {

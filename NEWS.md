@@ -43,10 +43,10 @@
 * `cr_select()` treats missing condition values as non-matches; its documentation
   clarifies that separate conditions can match different rows.
 * `create_quality()` now respects `decimal` when processing registry lists.
+* `create_asr()` now includes ages 70-74 in the 0-74 cumulative incidence
+  and mortality rates (`cumur`). Previously the calculation stopped at age 69.
 * `cumrate()` now excludes ages at or above `eage`, supports partial intervals,
-  and validates the requested age range. Cumulative rates (including those in
-  `create_asr()`) may decrease compared with earlier versions, which included
-  an extra age group.
+  and validates the requested age range.
 
 * `cr_filter()` now interprets `year` as integers in direct numeric comparisons
   and numeric `%in%` conditions, while preserving character comparisons and
