@@ -79,7 +79,13 @@ result means that no issues were detected by the implemented rules.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><code>validate_cases()</code> validates an incidence or mortality data frame.
+    <p>Use <code><a href="check_canregs.html">check_canregs()</a></code> for registry completeness checks with original values
+and population stratum details. Case-variable relationships remain within
+the scope of <code>validate_cases()</code> and <code>validate_canreg()</code>. <code>validate_canreg()</code>
+remains available with its existing output columns. Population rules,
+including missing optional <code>death</code> warnings and complete age schedules,
+are shared by both entry points and <code>validate_population()</code>.</p>
+<p><code>validate_cases()</code> validates an incidence or mortality data frame.
 <code>validate_population()</code> validates a population data frame.
 <code>validate_canreg()</code> validates a <code>canreg</code> object or every registry in a
 <code>canregs</code> object. <code>validate_fbswicd()</code> validates a summary-level <code>fbswicd</code>

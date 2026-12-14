@@ -1,6 +1,6 @@
-# list built-in attributes name used in `cr_reframe()`
+# List available grouping attributes used in `cr_reframe()`
 
-list built-in attributes name used in
+List available grouping attributes used in
 [`cr_reframe()`](https://gigu003.github.io/canregtools/reference/cr_reframe.md)
 
 ## Usage
@@ -11,11 +11,12 @@ ls_attrs()
 
 ## Value
 
-A character vector.
+A character vector of the same grouping codes listed by
+`ls_vars("reframe")`, including valid custom dictionaries.
 
 ## Examples
 
 ``` r
 ls_attrs()
-#> [1] "registry"  "region"    "area_type" "province"  "city"     
+#> [1] "regicode"  "registry"  "province"  "city"      "area_type" "region"   
 ```

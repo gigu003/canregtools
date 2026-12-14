@@ -7,31 +7,31 @@ Merge elements from object with class of `canregs`, `fbswicds`, `asrs`,
 ## Usage
 
 ``` r
-cr_merge(data)
+cr_merge(data, ...)
 
 # S3 method for class 'canregs'
-cr_merge(data)
+cr_merge(data, regicode = NULL, ...)
 
 # S3 method for class 'fbswicds'
-cr_merge(data)
+cr_merge(data, regicode = NULL, ...)
 
 # S3 method for class 'asrs'
-cr_merge(data)
+cr_merge(data, ...)
 
 # S3 method for class 'qualities'
-cr_merge(data)
+cr_merge(data, ...)
 
 # S3 method for class 'age_rates'
-cr_merge(data)
+cr_merge(data, ...)
 
 # S3 method for class 'site_morps'
-cr_merge(data)
+cr_merge(data, ...)
 
 # S3 method for class 'checks'
-cr_merge(data)
+cr_merge(data, ...)
 
 # S3 method for class 'summaries'
-cr_merge(data)
+cr_merge(data, ...)
 ```
 
 ## Arguments
@@ -41,17 +41,35 @@ cr_merge(data)
   An object with class of `canregs`, `fbswicds`, `asrs`, `qualities`,
   `age_rates`, or `summaries`.
 
+- ...:
+
+  Arguments passed to methods.
+
+- regicode:
+
+  Optional scalar identifier for a merged `canreg` or `fbswicd`. By
+  default, six-digit source codes use their common city (first four
+  digits plus `00`) or province (first two plus `0000`). Other
+  combinations use `merged:` plus URL-encoded source identifiers.
+
 ## Value
 
 An object with merged elements.
 
 ## Details
 
-Merged `canreg` objects store original registry identifiers in
-`source_regicodes`. For multiple sources, the scalar `regicode` is
-`merged:` followed by URL-encoded source codes joined with `+`. A single
-source retains its identifier. Case-level source identifiers are
-retained.
+Registry data retain a source `regicode` column in every component. Raw
+population retains its original age structure. Counted population is
+completed separately for each input before combining like source strata;
+missing values are retained. `source_regicodes` records original
+sources. An inferred administrative code denotes a common parent, not
+complete coverage of that area. Nested merges retain original source
+identifiers. Counted summary group identifiers are recorded in
+`group_regicodes` when they differ from original sources and the
+top-level identifier. Repeated raw sources are added without
+deduplication; their populations are completed on the default 19-group
+schedule before addition. ASR event metadata is retained for compatible
+inputs; mixing incidence and mortality ASR inputs causes an error.
 
 ## Examples
 

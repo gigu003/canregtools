@@ -57,14 +57,21 @@ such as year, sex, or cancer type.</p>
 <span>  mp <span class="op">=</span> <span class="fl">1e+05</span>,</span>
 <span>  decimal <span class="op">=</span> <span class="fl">6</span>,</span>
 <span>  show_pop <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  collapse <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  collapse <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  drop_missing_pop <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'canreg'</span></span>
-<span><span class="fu">create_age_rate</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span>, cancer_type <span class="op">=</span> <span class="st">"big"</span><span class="op">)</span></span>
+<span><span class="fu">create_age_rate</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span>, cancer_type <span class="op">=</span> <span class="st">"big"</span>, drop_missing_pop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'canregs'</span></span>
-<span><span class="fu">create_age_rate</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span>, cancer_type <span class="op">=</span> <span class="st">"big"</span>, collapse <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu">create_age_rate</span><span class="op">(</span></span>
+<span>  <span class="va">x</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  cancer_type <span class="op">=</span> <span class="st">"big"</span>,</span>
+<span>  collapse <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  drop_missing_pop <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'fbswicds'</span></span>
 <span><span class="fu">create_age_rate</span><span class="op">(</span></span>
@@ -75,7 +82,8 @@ such as year, sex, or cancer type.</p>
 <span>  mp <span class="op">=</span> <span class="fl">1e+05</span>,</span>
 <span>  decimal <span class="op">=</span> <span class="fl">6</span>,</span>
 <span>  show_pop <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  collapse <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  collapse <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  drop_missing_pop <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'fbswicd'</span></span>
@@ -86,7 +94,8 @@ such as year, sex, or cancer type.</p>
 <span>  format <span class="op">=</span> <span class="st">"long"</span>,</span>
 <span>  mp <span class="op">=</span> <span class="fl">1e+05</span>,</span>
 <span>  decimal <span class="op">=</span> <span class="fl">6</span>,</span>
-<span>  show_pop <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  show_pop <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  drop_missing_pop <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -147,6 +156,17 @@ be rounded to two decimal places.</p></dd>
 
 <dt id="arg-collapse">collapse<a class="anchor" aria-label="anchor" href="#arg-collapse"></a></dt>
 <dd><p>Logical value whether output result as age_rate or age_rates.</p></dd>
+
+
+<dt id="arg-drop-missing-pop">drop_missing_pop<a class="anchor" aria-label="anchor" href="#arg-drop-missing-pop"></a></dt>
+<dd><p>Logical. If <code>TRUE</code>, exclude years absent from the
+population table before grouping. The default <code>FALSE</code> retains their counts
+with missing rates. Years with incomplete age-group population remain,
+with all population-dependent rates returned as <code>NA</code>. Coverage is checked
+within original years before pooling, using the same rules as
+<code><a href="create_asr.html">create_asr()</a></code> and <code><a href="create_quality.html">create_quality()</a></code>.
+When pooling years, retaining a year absent from the population table
+makes the pooled rates <code>NA</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

@@ -38,4 +38,8 @@ get_pop(data, sum_by = NULL, collapse = FALSE)
 
 ## Value
 
-A data frame or a list of data frames depending on `collapse`.
+A data frame or a list of data frames depending on `collapse`. Year and
+sex identifiers are character columns. Population aggregation retains
+`NA` when any contributing count is missing or invalid. Demographic sums
+complete age schedules first, using the default 19 age groups for raw
+population. Sums that omit sex use overall rows once.

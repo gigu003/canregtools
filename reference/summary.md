@@ -64,7 +64,7 @@ summary(data)
 #> [1] 0.86
 #> 
 #> $death
-#> [1] 0
+#> [1] NA
 #> 
 #> $rks_year
 #> [1] "2021"
@@ -88,9 +88,9 @@ summary(data)
 
 summary(canregs)
 #>   regicode    rks  fbs   inci  sws   mort   mi    mv  dco death rks_year
-#> 1   410103 687356 2800 407.36 1087 158.14 0.39 74.79 0.86     0     2021
-#> 2   410307 491325 1480 301.23  718 146.14 0.49 72.43 0.88     0     2021
-#> 3   411721 882017 2200 249.43 1470 166.66 0.67 70.55 2.27     0     2016
+#> 1   410103 687356 2800 407.36 1087 158.14 0.39 74.79 0.86    NA     2021
+#> 2   410307 491325 1480 301.23  718 146.14 0.49 72.43 0.88    NA     2021
+#> 3   411721 882017 2200 249.43 1470 166.66 0.67 70.55 2.27    NA     2016
 #>                                                      inci_vars
 #> 1 regi_num, year, sex, agegrp, basi, icd10, cancer, morp, topo
 #> 2 regi_num, year, sex, agegrp, basi, icd10, cancer, morp, topo

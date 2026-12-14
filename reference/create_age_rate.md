@@ -17,14 +17,21 @@ create_age_rate(
   mp = 1e+05,
   decimal = 6,
   show_pop = FALSE,
-  collapse = TRUE
+  collapse = TRUE,
+  drop_missing_pop = FALSE
 )
 
 # S3 method for class 'canreg'
-create_age_rate(x, ..., cancer_type = "big")
+create_age_rate(x, ..., cancer_type = "big", drop_missing_pop = FALSE)
 
 # S3 method for class 'canregs'
-create_age_rate(x, ..., cancer_type = "big", collapse = TRUE)
+create_age_rate(
+  x,
+  ...,
+  cancer_type = "big",
+  collapse = TRUE,
+  drop_missing_pop = FALSE
+)
 
 # S3 method for class 'fbswicds'
 create_age_rate(
@@ -35,7 +42,8 @@ create_age_rate(
   mp = 1e+05,
   decimal = 6,
   show_pop = FALSE,
-  collapse = TRUE
+  collapse = TRUE,
+  drop_missing_pop = FALSE
 )
 
 # S3 method for class 'fbswicd'
@@ -46,7 +54,8 @@ create_age_rate(
   format = "long",
   mp = 1e+05,
   decimal = 6,
-  show_pop = FALSE
+  show_pop = FALSE,
+  drop_missing_pop = FALSE
 )
 ```
 
@@ -105,6 +114,19 @@ create_age_rate(
 - collapse:
 
   Logical value whether output result as age_rate or age_rates.
+
+- drop_missing_pop:
+
+  Logical. If `TRUE`, exclude years absent from the population table
+  before grouping. The default `FALSE` retains their counts with missing
+  rates. Years with incomplete age-group population remain, with all
+  population-dependent rates returned as `NA`. Coverage is checked
+  within original years before pooling, using the same rules as
+  [`create_asr()`](https://gigu003.github.io/canregtools/reference/create_asr.md)
+  and
+  [`create_quality()`](https://gigu003.github.io/canregtools/reference/create_quality.md).
+  When pooling years, retaining a year absent from the population table
+  makes the pooled rates `NA`.
 
 ## Value
 

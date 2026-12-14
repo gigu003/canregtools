@@ -66,6 +66,15 @@ custom grouping mappings.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Reframed canregs or fbswicds.</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>For counted inputs, each group is aggregated and its code is
+stored in the <code>regicode</code> column of summary, population and site/morphology
+tables. Original registry codes remain in <code>source_regicodes</code> and exclusion
+records. Multiple stratifications produce overlapping summaries; include
+<code>regicode</code> when calculating indicators after <code><a href="cr_merge.html">cr_merge()</a></code> to keep groups
+separate.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>

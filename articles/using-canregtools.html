@@ -70,8 +70,8 @@
 <p><code>canregtools</code> is organised around a practical
 population-based cancer registry workflow. It helps users move from
 registry files or data frames to standardised case records, age-grouped
-cancer counts, rates, data-quality indicators, and analysis-ready
-reports.</p>
+cancer counts, rates, data-quality indicators, and statistical
+comparisons.</p>
 <p>The package uses two main object types. A <code>canreg</code> object
 keeps the registry at the record level. An <code>fbswicd</code> object
 keeps the same registry after cases have been cleaned, grouped by age,
@@ -189,16 +189,48 @@ or <code>fbswicds</code> collection. Conditions are evaluated separately
 for each element. Population-oriented aliases make it possible to select
 registries by the number or range of available population years:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">selected</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cr_select.html">cr_select</a></span><span class="op">(</span><span class="va">canregs</span>, <span class="va">pop_n_years</span> <span class="op">==</span> <span class="fl">3</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">selected</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cr_select.html">cr_select</a></span><span class="op">(</span><span class="va">canregs</span>, <span class="va">n_pop_years</span> <span class="op">==</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">selected</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cr_select.html">cr_select</a></span><span class="op">(</span></span>
 <span>  <span class="va">canregs</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">pop_years</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fl">2018</span><span class="op">:</span><span class="fl">2022</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>The <code>index</code> argument can also select by registry names,
-positions, or a logical vector. For example,
-<code>cr_select(canregs, index = c("410103", "410307"))</code> keeps
-only the named elements. For a summary collection, conditions can refer
-to summary indicators such as <code>inci</code> or <code>mv</code>.</p>
+<p>The <code>subset</code> argument selects by list names, positions, or
+a logical vector. For example,
+<code>cr_select(canregs, subset = c("410103", "410307"))</code> keeps
+those named elements. <code>exclude</code> instead matches registry
+codes. The legacy <code>index</code> argument remains an alias for
+<code>subset</code>.</p>
+<p>Use <code>years</code> to restrict metric calculations, and
+<code>by_year = TRUE</code> to evaluate metrics separately for each
+year. <code>year_rule = "all"</code> requires every evaluated year to
+satisfy all metric conditions; <code>"any"</code> requires at least one
+year to satisfy all conditions together. Missing requested years fail.
+The legacy <code>year_match</code> argument remains an alias for
+<code>year_rule</code>.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">selected</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cr_select.html">cr_select</a></span><span class="op">(</span></span>
+<span>  <span class="va">canregs</span>, <span class="va">inci</span> <span class="op">&gt;</span> <span class="fl">250</span>, <span class="va">mort</span> <span class="op">&lt;</span> <span class="fl">200</span>,</span>
+<span>  years <span class="op">=</span> <span class="fl">2020</span><span class="op">:</span><span class="fl">2022</span>, by_year <span class="op">=</span> <span class="cn">TRUE</span>, year_rule <span class="op">=</span> <span class="st">"all"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co"># Population coverage is independent of the metric calculation period</span></span>
+<span><span class="va">selected</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cr_select.html">cr_select</a></span><span class="op">(</span></span>
+<span>  <span class="va">canregs</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fl">2018</span><span class="op">:</span><span class="fl">2022</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">pop_years</span><span class="op">)</span>,</span>
+<span>  <span class="va">mi</span> <span class="op">&gt;</span> <span class="fl">0.5</span>,</span>
+<span>  years <span class="op">=</span> <span class="fl">2020</span><span class="op">:</span><span class="fl">2022</span>, by_year <span class="op">=</span> <span class="cn">TRUE</span>, year_rule <span class="op">=</span> <span class="st">"any"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>The four population expression variables are <code>pop</code> (the
+original table), <code>pop_years</code> (unique sorted year labels),
+<code>n_pop_years</code> (label count), and <code>pop_year_range</code>
+(lower and upper calendar bounds). These are expression variables, not
+function arguments. Use <code>setequal(pop_years, ...)</code> for exact
+coverage, or <code>all(pop_years %in% ...)</code> to restrict existing
+labels to a set. A period such as <code>"2003-2007"</code> counts as one
+label, with bounds 2003 and 2007; it does not demonstrate complete
+annual coverage.</p>
+<p>Selection returns complete original registry elements. It does not
+delete years outside the evaluation period. Use <code><a href="../reference/cr_filter.html">cr_filter()</a></code>
+for that operation.</p>
 </div>
 <div class="section level3">
 <h3 id="filter-rows-with-cr_filter">Filter rows with <code>cr_filter()</code><a class="anchor" aria-label="anchor" href="#filter-rows-with-cr_filter"></a>
@@ -212,7 +244,7 @@ for an <code>fbswicd</code>, they are <code>"fbswicd"</code>,
 <code>"sitemorp"</code>, <code>"pop"</code>, and <code>"exclude"</code>.
 Use <code>part = "all"</code> when the same condition should be applied
 wherever its variables are available.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">male_cases</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cr_filter.html">cr_filter</a></span><span class="op">(</span><span class="va">registry</span>, <span class="va">sex</span> <span class="op">==</span> <span class="st">"1"</span>, part <span class="op">=</span> <span class="st">"FBcases"</span><span class="op">)</span></span>
 <span><span class="va">one_year</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cr_filter.html">cr_filter</a></span><span class="op">(</span><span class="va">summary_object</span>, <span class="va">year</span> <span class="op">==</span> <span class="st">"2021"</span>, part <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span></span>
 <span><span class="va">without_totals</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cr_filter.html">cr_filter</a></span><span class="op">(</span></span>
@@ -237,7 +269,7 @@ preserving the <code>canreg</code> structure. It is useful when users
 want to inspect the cleaned record-level tables before creating counts.
 <code><a href="../reference/count_canreg.html">count_canreg()</a></code> calls the same cleaning stage internally
 when the next goal is an <code>fbswicd</code> summary.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cleaned</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cr_clean.html">cr_clean</a></span><span class="op">(</span></span>
 <span>  <span class="va">registry</span>,</span>
 <span>  age_breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">85</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -254,7 +286,7 @@ periods. It accepts a list of homogeneous <code>canregs</code> objects
 or a list of homogeneous <code>fbswicds</code> objects. It retains
 registries that occur in only one input and preserves optional
 components when they are available.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">all_batches</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cr_combine.html">cr_combine</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">registries_2021</span>, <span class="va">registries_2022</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>The inputs must be named collections, and the collection names must
 agree with the <code>regicode</code> stored in each element. Use
@@ -271,7 +303,7 @@ year, sex, and age group. For summary objects, matching count columns
 are aggregated into one <code>fbswicd</code> object. The result records
 the source registry identifiers so that the pooled result remains
 traceable.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pooled_registry</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cr_merge.html">cr_merge</a></span><span class="op">(</span><span class="va">canregs</span><span class="op">)</span></span>
 <span><span class="va">pooled_summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cr_merge.html">cr_merge</a></span><span class="op">(</span><span class="fu"><a href="../reference/count_canreg.html">count_canreg</a></span><span class="op">(</span><span class="va">canregs</span>, cancer_type <span class="op">=</span> <span class="st">"big"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -282,7 +314,7 @@ traceable.</p>
 the top-level <code>regicode</code> inside each renamed element. It is
 useful when source file names are not suitable for presentation or when
 analysis-specific labels are needed.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">renamed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cr_rename.html">cr_rename</a></span><span class="op">(</span></span>
 <span>  <span class="va">canregs</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"410103"</span> <span class="op">=</span> <span class="st">"REG_A"</span>, <span class="st">"410307"</span> <span class="op">=</span> <span class="st">"REG_B"</span><span class="op">)</span></span>
@@ -293,7 +325,7 @@ Available classification levels can be inspected with
 <code>ls_vars("reframe")</code>; typical choices include
 <code>"province"</code>, <code>"city"</code>, <code>"area_type"</code>,
 and <code>"region"</code>.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">city_level</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cr_reframe.html">cr_reframe</a></span><span class="op">(</span><span class="va">canregs</span>, strat <span class="op">=</span> <span class="st">"city"</span><span class="op">)</span></span>
 <span><span class="va">province_level</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cr_reframe.html">cr_reframe</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/count_canreg.html">count_canreg</a></span><span class="op">(</span><span class="va">canregs</span>, cancer_type <span class="op">=</span> <span class="st">"big"</span><span class="op">)</span>,</span>
@@ -321,14 +353,14 @@ and</li>
 case records, assigns age groups, classifies cancer sites, and combines
 incidence, mortality, and population information into an
 <code>fbswicd</code> object.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">summary_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/count_canreg.html">count_canreg</a></span><span class="op">(</span><span class="va">registry</span>, cancer_type <span class="op">=</span> <span class="st">"big"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">summary_object</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "regicode" "fbswicd"  "sitemorp" "pop"      "exclude"</span></span></code></pre></div>
 <p>The default age groups follow the package’s standard breaks. For a
 specific analysis, supply <code>age_breaks</code> explicitly. For
 example, the following creates three broad age groups:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">summary_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/count_canreg.html">count_canreg</a></span><span class="op">(</span></span>
 <span>  <span class="va">registry</span>,</span>
 <span>  age_breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">15</span>, <span class="fl">65</span><span class="op">)</span>,</span>
@@ -341,7 +373,7 @@ classification are part of the summary step, so document them alongside
 the results.</p>
 <p>If summary tables have already been calculated outside the package,
 use <code><a href="../reference/as_fbswicd.html">as_fbswicd()</a></code> to create the same object contract:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">summary_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/as_fbswicd.html">as_fbswicd</a></span><span class="op">(</span></span>
 <span>  fbsw <span class="op">=</span> <span class="va">summary_table</span>,</span>
 <span>  pop <span class="op">=</span> <span class="va">population_summary</span>,</span>
@@ -363,7 +395,7 @@ components are kept when supplied. For multiple registries, use
 can be passed to the main analysis functions. For example, calculate
 age-standardized rates, quality indicators, and age-specific rates as
 follows:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">asr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/create_asr.html">create_asr</a></span><span class="op">(</span><span class="va">summary_object</span>, <span class="va">year</span>, <span class="va">sex</span>, <span class="va">cancer</span><span class="op">)</span></span>
 <span><span class="va">quality</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/create_quality.html">create_quality</a></span><span class="op">(</span><span class="va">summary_object</span>, <span class="va">cancer</span><span class="op">)</span></span>
 <span><span class="va">age_rate</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/create_age_rate.html">create_age_rate</a></span><span class="op">(</span><span class="va">summary_object</span><span class="op">)</span></span>
@@ -382,7 +414,7 @@ follows:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">quality</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 14</span></span></span>
 <span><span class="co">#&gt;   year  sex   cancer    rks   fbs  inci   sws  mort    mi    mv   dco    ub</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> 9000  0     101    <span style="text-decoration: underline;">687</span>356    38  5.53    20  2.91  0.53  73.7  2.63     0</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> 9000  0     102    <span style="text-decoration: underline;">687</span>356     5  0.73     2  0.29  0.4   40    0        0</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> 9000  0     103    <span style="text-decoration: underline;">687</span>356    59  8.58    58  8.44  0.98  74.6  0        0</span></span>
@@ -410,7 +442,7 @@ corresponding counts are available. <code><a href="../reference/create_age_rate.
 returns rates by age group.</p>
 <p>For site and morphology summaries, use the <code>sitemorp</code>
 component produced by <code><a href="../reference/count_canreg.html">count_canreg()</a></code>:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">site_morphology</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/create_site_morp.html">create_site_morp</a></span><span class="op">(</span><span class="va">summary_object</span><span class="op">)</span></span></code></pre></div>
 <p>The package also provides comparison functions for multi-registry
 outputs. For example, <code><a href="../reference/compare_rate.html">compare_rate()</a></code> compares rate outputs
@@ -419,6 +451,33 @@ percentages using the comparison registries in the same stratum. These
 functions should be used only after checking that the registries use
 compatible years, age groups, cancer classifications, and population
 definitions.</p>
+</div>
+<div class="section level2">
+<h2 id="shared-data-rules">Shared data rules<a class="anchor" aria-label="anchor" href="#shared-data-rules"></a>
+</h2>
+<p>Year and sex identifiers in analytical outputs are character columns.
+Case counts must be finite and non-negative. Absent age rows within
+observed summary strata are completed as zero counts using the
+population schema. Population counts retain missing values during
+aggregation.</p>
+<p><code><a href="../reference/create_asr.html">create_asr()</a></code>, <code><a href="../reference/create_age_rate.html">create_age_rate()</a></code> and
+<code><a href="../reference/create_quality.html">create_quality()</a></code> use the same population coverage checks.
+Incomplete population within a contributing year keeps counts available
+and makes population-dependent rates <code>NA</code>, including when
+pooling years. Count-based quality proportions remain available.
+<code>drop_missing_pop = TRUE</code> excludes years entirely absent from
+the population table. Its default <code>FALSE</code> retains those
+years.</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fbsw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/count_canreg.html">count_canreg</a></span><span class="op">(</span><span class="va">canregs</span>, drop_missing_pop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">asr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/create_asr.html">create_asr</a></span><span class="op">(</span><span class="va">fbsw</span>, <span class="va">year</span>, <span class="va">sex</span>, <span class="va">cancer</span>, show_se <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">age_rate</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/create_age_rate.html">create_age_rate</a></span><span class="op">(</span><span class="va">fbsw</span>, <span class="va">year</span>, <span class="va">sex</span>, <span class="va">cancer</span><span class="op">)</span></span>
+<span><span class="va">quality</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/create_quality.html">create_quality</a></span><span class="op">(</span><span class="va">fbsw</span>, <span class="va">year</span>, <span class="va">sex</span>, <span class="va">cancer</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># ASR results retain the event used in their calculation.</span></span>
+<span><span class="va">comparisons</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cr_test.html">cr_test</a></span><span class="op">(</span><span class="va">asr</span>, reference <span class="op">=</span> <span class="va">reference_asr</span><span class="op">)</span></span>
+<span><span class="co"># Use explicit events for legacy objects without event metadata.</span></span>
+<span><span class="va">comparisons</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cr_test.html">cr_test</a></span><span class="op">(</span><span class="va">legacy_asr</span>, test <span class="op">=</span> <span class="st">"inci"</span>, reference <span class="op">=</span> <span class="va">reference_asr</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="the-complete-user-workflow">The complete user workflow<a class="anchor" aria-label="anchor" href="#the-complete-user-workflow"></a>
@@ -432,10 +491,10 @@ definitions.</p>
 objects;</li>
 <li>calculate rates, quality indicators, age-specific results, and site
 or morphology summaries; and</li>
-<li>compare registries or pass the results to a report workflow.</li>
+<li>compare registries and assess time trends.</li>
 </ol>
 <p>The sample data illustrate the complete path:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"canregs"</span><span class="op">)</span></span>
 <span><span class="va">registry</span> <span class="op">&lt;-</span> <span class="va">canregs</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">summary_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/count_canreg.html">count_canreg</a></span><span class="op">(</span><span class="va">registry</span>, cancer_type <span class="op">=</span> <span class="st">"big"</span><span class="op">)</span></span>
@@ -454,11 +513,74 @@ or morphology summaries; and</li>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> 2021  0     104    17.9       11.1      11.2 </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> 2021  0     105    34.3       20.6      20.2 </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> 2021  0     106    18.6       11.5      11.4</span></span></code></pre></div>
-<p>For an audit-oriented workflow, <code><a href="../reference/validate_cases.html">validate_canreg()</a></code> and
-<code><a href="../reference/validate_cases.html">validate_fbswicd()</a></code> are available as optional checks before
-or after the summary step. They return structured issue tables without
-modifying the input; they complement, rather than replace, review of the
-source data and analysis assumptions.</p>
+<p>Use <code><a href="../reference/check_canregs.html">check_canregs()</a></code> before counting to inspect table
+availability, population counts, and population coverage for case
+years:</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">completeness</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/check_canregs.html">check_canregs</a></span><span class="op">(</span><span class="va">canregs</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">completeness</span><span class="op">$</span><span class="va">coverage</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 9</span></span></span>
+<span><span class="co">#&gt;   registry regicode year  FBcases SWcases pop_present strata_complete</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>          </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> 410103   410103   2021  TRUE    TRUE    TRUE        TRUE           </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> 410307   410307   2021  TRUE    TRUE    TRUE        TRUE           </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> 411721   411721   2016  TRUE    TRUE    TRUE        TRUE           </span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: rks_complete &lt;lgl&gt;, death_complete &lt;lgl&gt;</span></span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">completeness</span><span class="op">$</span><span class="va">issues</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Cancer registry validation</span></span>
+<span><span class="co">#&gt; - Error groups: 0</span></span>
+<span><span class="co">#&gt; - Warning groups: 6</span></span>
+<span><span class="co">#&gt;  regicode year component variable severity n_issues</span></span>
+<span><span class="co">#&gt;    410103 &lt;NA&gt;       POP    death  warning        1</span></span>
+<span><span class="co">#&gt;    410103 &lt;NA&gt;    canreg  SFcases  warning        1</span></span>
+<span><span class="co">#&gt;    410307 &lt;NA&gt;       POP    death  warning        1</span></span>
+<span><span class="co">#&gt;    410307 &lt;NA&gt;    canreg  SFcases  warning        1</span></span>
+<span><span class="co">#&gt;    411721 &lt;NA&gt;       POP    death  warning        1</span></span>
+<span><span class="co">#&gt;    411721 &lt;NA&gt;    canreg  SFcases  warning        1</span></span>
+<span><span class="co">#&gt;                                message</span></span>
+<span><span class="co">#&gt;       Missing required columns: death.</span></span>
+<span><span class="co">#&gt;  Missing required components: SFcases.</span></span>
+<span><span class="co">#&gt;       Missing required columns: death.</span></span>
+<span><span class="co">#&gt;  Missing required components: SFcases.</span></span>
+<span><span class="co">#&gt;       Missing required columns: death.</span></span>
+<span><span class="co">#&gt;  Missing required components: SFcases.</span></span></code></pre></div>
+<p>Missing optional <code>death</code> counts are warnings. Missing
+<code>rks</code> and invalid population counts are errors. Use
+<code><a href="../reference/validate_cases.html">validate_cases()</a></code> to check individual incidence and
+mortality records:</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">incidence_issues</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/validate_cases.html">validate_cases</a></span><span class="op">(</span><span class="va">registry</span><span class="op">$</span><span class="va">FBcases</span>, type <span class="op">=</span> <span class="st">"incidence"</span><span class="op">)</span></span>
+<span><span class="va">mortality_issues</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/validate_cases.html">validate_cases</a></span><span class="op">(</span><span class="va">registry</span><span class="op">$</span><span class="va">SWcases</span>, type <span class="op">=</span> <span class="st">"mortality"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">incidence_issues</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Cancer registry validation</span></span>
+<span><span class="co">#&gt; - Errors: 6</span></span>
+<span><span class="co">#&gt; - Warnings: 0</span></span>
+<span><span class="co">#&gt;  registry component  row        variable severity       rule</span></span>
+<span><span class="co">#&gt;      &lt;NA&gt;   FBcases  996 inciden/deathda    error date_order</span></span>
+<span><span class="co">#&gt;      &lt;NA&gt;   FBcases 1197 inciden/deathda    error date_order</span></span>
+<span><span class="co">#&gt;      &lt;NA&gt;   FBcases 1853 inciden/deathda    error date_order</span></span>
+<span><span class="co">#&gt;      &lt;NA&gt;   FBcases 1952 inciden/deathda    error date_order</span></span>
+<span><span class="co">#&gt;      &lt;NA&gt;   FBcases 2035 inciden/deathda    error date_order</span></span>
+<span><span class="co">#&gt;      &lt;NA&gt;   FBcases 2045 inciden/deathda    error date_order</span></span>
+<span><span class="co">#&gt;                                        message</span></span>
+<span><span class="co">#&gt;  `deathda` must not be earlier than `inciden`.</span></span>
+<span><span class="co">#&gt;  `deathda` must not be earlier than `inciden`.</span></span>
+<span><span class="co">#&gt;  `deathda` must not be earlier than `inciden`.</span></span>
+<span><span class="co">#&gt;  `deathda` must not be earlier than `inciden`.</span></span>
+<span><span class="co">#&gt;  `deathda` must not be earlier than `inciden`.</span></span>
+<span><span class="co">#&gt;  `deathda` must not be earlier than `inciden`.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">mortality_issues</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Cancer registry validation</span></span>
+<span><span class="co">#&gt; - Errors: 0</span></span>
+<span><span class="co">#&gt; - Warnings: 1</span></span>
+<span><span class="co">#&gt;  registry component  row variable severity        rule</span></span>
+<span><span class="co">#&gt;      &lt;NA&gt;   SWcases 1024    icd10  warning code_format</span></span>
+<span><span class="co">#&gt;                                         message</span></span>
+<span><span class="co">#&gt;  ICD-10 values should use a C00-D48 style code.</span></span></code></pre></div>
+<p><code><a href="../reference/validate_cases.html">validate_population()</a></code> checks an individual population
+table. <code><a href="../reference/validate_cases.html">validate_canreg()</a></code> checks a complete registry or
+collection, and <code><a href="../reference/validate_cases.html">validate_fbswicd()</a></code> checks summary
+objects.</p>
 </div>
 <div class="section level2">
 <h2 id="overall-and-sex-specific-summary-rows">Overall and sex-specific summary rows<a class="anchor" aria-label="anchor" href="#overall-and-sex-specific-summary-rows"></a>
@@ -499,7 +621,7 @@ zero-case table.</p>
 </h2>
 <p>Use a project directory to keep registry mappings and labels with the
 analysis:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>canregtools.dict_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="st">"config"</span>, <span class="st">"canregtools"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/cr_map.html">cr_map</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"410103"</span> <span class="op">=</span> <span class="st">"410100"</span><span class="op">)</span>, attr <span class="op">=</span> <span class="st">"registry"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/write_regicode.html">write_regicode</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -518,7 +640,7 @@ The dictionary name <code>regicode</code> is reserved for labels.</p>
 <p>Data frames and named lists can also define mappings. A data frame
 needs a <code>regicode</code> column and a column matching
 <code>attr</code>:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mapping</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  regicode <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"410103"</span>, <span class="st">"410307"</span>, <span class="st">"411721"</span><span class="op">)</span>,</span>
 <span>  custom <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span>,</span>

@@ -38,6 +38,15 @@ rules.
 
 ## Details
 
+Use
+[`check_canregs()`](https://gigu003.github.io/canregtools/reference/check_canregs.md)
+for registry completeness checks with original values and population
+stratum details. Case-variable relationships remain within the scope of
+`validate_cases()` and `validate_canreg()`. `validate_canreg()` remains
+available with its existing output columns. Population rules, including
+missing optional `death` warnings and complete age schedules, are shared
+by both entry points and `validate_population()`.
+
 `validate_cases()` validates an incidence or mortality data frame.
 `validate_population()` validates a population data frame.
 `validate_canreg()` validates a `canreg` object or every registry in a

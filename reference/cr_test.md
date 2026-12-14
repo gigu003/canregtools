@@ -7,7 +7,11 @@ tests implemented by
 and
 [`compare_rate()`](https://gigu003.github.io/canregtools/reference/compare_rate.md).
 For quality data, the default runs the M:I and MV% tests. For an `asr`
-object, the default runs incidence and mortality rate tests.
+object, the default tests the event stored by
+[`create_asr()`](https://gigu003.github.io/canregtools/reference/create_asr.md).
+Legacy ASR objects without event metadata require an explicit `test`.
+Supply `list(inci = incidence_asr, mort = mortality_asr)` to test both
+events.
 
 ## Usage
 
@@ -30,22 +34,24 @@ cr_test(
   An object with class `quality` or `qualities`, typically returned by
   [`create_quality()`](https://gigu003.github.io/canregtools/reference/create_quality.md),
   or an object with class `asr`/`asrs` returned by
-  [`create_asr()`](https://gigu003.github.io/canregtools/reference/create_asr.md).
+  [`create_asr()`](https://gigu003.github.io/canregtools/reference/create_asr.md),
+  or a named list containing separate `inci` and `mort` ASR objects.
 
 - test:
 
-  The test to run. `"all"` runs M:I and MV% for quality data, or
-  incidence and mortality rate tests for ASR data. `"mi"` and `"mv"`
-  select quality tests; `"inci"` and `"mort"` select CI5-style rate
-  tests.
+  The test to run. `"all"` runs M:I and MV% for quality data, or the
+  recorded event for ASR data. `"mi"` and `"mv"` select quality tests;
+  `"inci"` and `"mort"` select CI5-style rate tests.
 
 - reference:
 
   An optional external reference table passed to the selected
-  comparison. For `mi` and `mv`, it must contain the required counts;
-  for `inci` and `mort`, it must contain the selected rate and variance
-  columns. CI5-XII incidence data alone do not contain death counts or
-  MV counts and cannot be used directly for the first two tests.
+  comparison. A named list of `inci` and `mort` reference tables can
+  accompany separate event inputs. For `mi` and `mv`, it must contain
+  the required counts; for `inci` and `mort`, it must contain the
+  selected rate and variance columns. CI5-XII incidence data alone do
+  not contain death counts or MV counts and cannot be used directly for
+  the first two tests.
 
 - standard:
 

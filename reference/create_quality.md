@@ -21,19 +21,25 @@ for population-based cancer registries (PBCRs) including:
 ## Usage
 
 ``` r
-create_quality(x, ..., decimal = 2, collapse = TRUE)
+create_quality(x, ..., decimal = 2, collapse = TRUE, drop_missing_pop = FALSE)
 
 # S3 method for class 'canreg'
-create_quality(x, ..., cancer_type = "big")
+create_quality(x, ..., cancer_type = "big", drop_missing_pop = FALSE)
 
 # S3 method for class 'canregs'
-create_quality(x, ..., cancer_type = "big", collapse = TRUE)
+create_quality(
+  x,
+  ...,
+  cancer_type = "big",
+  collapse = TRUE,
+  drop_missing_pop = FALSE
+)
 
 # S3 method for class 'fbswicds'
-create_quality(x, ..., decimal = 2, collapse = TRUE)
+create_quality(x, ..., decimal = 2, collapse = TRUE, drop_missing_pop = FALSE)
 
 # S3 method for class 'fbswicd'
-create_quality(x, ..., decimal = 2)
+create_quality(x, ..., decimal = 2, drop_missing_pop = FALSE)
 ```
 
 ## Arguments
@@ -58,6 +64,17 @@ create_quality(x, ..., decimal = 2)
 - collapse:
 
   Logical value whether output result as quality or qualites.
+
+- drop_missing_pop:
+
+  Logical. If `TRUE`, exclude years absent from the population table
+  before grouping. The default `FALSE` retains counts. Incomplete
+  population makes incidence, mortality and population totals `NA`;
+  count-based quality proportions remain available. The same coverage
+  rules are used by
+  [`create_asr()`](https://gigu003.github.io/canregtools/reference/create_asr.md)
+  and
+  [`create_age_rate()`](https://gigu003.github.io/canregtools/reference/create_age_rate.md).
 
 - cancer_type:
 
@@ -103,7 +120,7 @@ qua2 <- create_quality(fbsws, year, sex, cancer)
 head(qua2)
 #> # A tibble: 6 × 15
 #>   regicode year  sex   cancer    rks   fbs  inci   sws  mort    mi    mv   dco
-#>   <chr>    <chr> <chr> <chr>   <int> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>
+#>   <chr>    <chr> <chr> <chr>   <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>
 #> 1 410103   2021  0     201    687356    43  6.26    22  3.2   0.51  69.8  2.33
 #> 2 410103   2021  0     202    687356   665 96.8    433 63     0.65  69.8  1.35
 #> 3 410103   2021  0     203    687356   534 77.7    289 42.0   0.54  69.7  0.75
@@ -118,7 +135,7 @@ qua <- create_quality(data, year, sex, cancer, cancer_type = "big")
 head(qua)
 #> # A tibble: 6 × 14
 #>   year  sex   cancer    rks   fbs  inci   sws  mort    mi    mv   dco    ub
-#>   <chr> <chr> <chr>   <int> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>
+#>   <chr> <chr> <chr>   <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>
 #> 1 2021  0     101    687356    38  5.53    20  2.91  0.53  73.7  2.63     0
 #> 2 2021  0     102    687356     5  0.73     2  0.29  0.4   40    0        0
 #> 3 2021  0     103    687356    59  8.58    58  8.44  0.98  74.6  0        0
@@ -132,7 +149,7 @@ qua <- create_quality(canregs, year, sex, cancer, cancer_type = "big")
 head(qua)
 #> # A tibble: 6 × 15
 #>   regicode year  sex   cancer    rks   fbs  inci   sws  mort    mi    mv   dco
-#>   <chr>    <chr> <chr> <chr>   <int> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>
+#>   <chr>    <chr> <chr> <chr>   <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>
 #> 1 410103   2021  0     101    687356    38  5.53    20  2.91  0.53  73.7  2.63
 #> 2 410103   2021  0     102    687356     5  0.73     2  0.29  0.4   40    0   
 #> 3 410103   2021  0     103    687356    59  8.58    58  8.44  0.98  74.6  0   
@@ -147,7 +164,7 @@ qua <- create_quality(fbsws, year, sex, cancer)
 head(qua)
 #> # A tibble: 6 × 15
 #>   regicode year  sex   cancer    rks   fbs  inci   sws  mort    mi    mv   dco
-#>   <chr>    <chr> <chr> <chr>   <int> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>
+#>   <chr>    <chr> <chr> <chr>   <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>
 #> 1 410103   2021  0     1      687356     0  0        1  0.15 NA     NA   NA   
 #> 2 410103   2021  0     10     687356    59  8.58    58  8.44  0.98  74.6  0   
 #> 3 410103   2021  0     11     687356   123 17.9     82 11.9   0.67  71.5  1.63
@@ -162,7 +179,7 @@ qua <- create_quality(fbsw, year, sex, cancer)
 head(qua)
 #> # A tibble: 6 × 14
 #>   year  sex   cancer    rks   fbs  inci   sws  mort    mi    mv   dco    ub
-#>   <chr> <chr> <chr>   <int> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>
+#>   <chr> <chr> <chr>   <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>
 #> 1 2021  0     101    687356    38  5.53    20  2.91  0.53  73.7  2.63     0
 #> 2 2021  0     102    687356     5  0.73     2  0.29  0.4   40    0        0
 #> 3 2021  0     103    687356    59  8.58    58  8.44  0.98  74.6  0        0

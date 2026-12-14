@@ -25,7 +25,8 @@ create_asr(
   show_var = FALSE,
   show_se = FALSE,
   show_ci = FALSE,
-  collapse = TRUE
+  collapse = TRUE,
+  drop_missing_pop = FALSE
 )
 
 # S3 method for class 'canregs'
@@ -44,7 +45,8 @@ create_asr(
   show_var = FALSE,
   show_se = FALSE,
   show_ci = FALSE,
-  collapse = TRUE
+  collapse = TRUE,
+  drop_missing_pop = FALSE
 )
 
 # S3 method for class 'canreg'
@@ -62,7 +64,8 @@ create_asr(
   show_pop = FALSE,
   show_var = FALSE,
   show_se = FALSE,
-  show_ci = FALSE
+  show_ci = FALSE,
+  drop_missing_pop = FALSE
 )
 
 # S3 method for class 'fbswicds'
@@ -80,7 +83,8 @@ create_asr(
   show_var = FALSE,
   show_se = FALSE,
   show_ci = FALSE,
-  collapse = TRUE
+  collapse = TRUE,
+  drop_missing_pop = FALSE
 )
 
 # S3 method for class 'fbswicd'
@@ -97,7 +101,8 @@ create_asr(
   show_pop = FALSE,
   show_var = FALSE,
   show_se = FALSE,
-  show_ci = FALSE
+  show_ci = FALSE,
+  drop_missing_pop = FALSE
 )
 ```
 
@@ -190,13 +195,22 @@ create_asr(
 
   Logical value whether output result as asr or asrs.
 
+- drop_missing_pop:
+
+  Logical. If `TRUE`, exclude summary years absent from the population
+  table before grouping. The default `FALSE` retains counts and returns
+  `NA` rates. Both modes retain counts with `NA` rates for years whose
+  population table has incomplete age groups.
+
 ## Value
 
 A data frame or tibble contains the age standard rates and CIs. The
 `cumur` column gives the cumulative incidence or mortality rate for ages
 0–74 as a percentage. It is 100 times the sum of age-specific rates
 (count divided by population) weighted by the width in years of each age
-group through 70–74.
+group through 70–74. The `event` attribute records the count variable
+(`fbs` or `sws`) and is retained through batch calculations and
+[`cr_merge()`](https://gigu003.github.io/canregtools/reference/cr_merge.md).
 
 ## Details
 
@@ -218,7 +232,15 @@ overall values. Within each observed year/sex/cancer stratum, absent
 summary age rows are interpreted as zero counts and completed from
 matching population age groups. Entirely absent strata are not inferred.
 Supplied missing, non-finite, or negative counts cause an error;
-population rows are never invented or filled with zero.
+population rows are never invented or filled with zero. Empty summary
+input causes an error identifying the registry. Batch calculations skip
+empty registries with a warning listing their codes. Summary years
+absent from the population table follow `drop_missing_pop`. Warnings
+identify the affected registry and years when grouped by year. Within
+retained years, incomplete or non-positive age-group population produces
+`NA` rates, variances, standard errors, confidence limits and population
+totals for affected strata. Case counts are retained. When pooling
+years, any incomplete contributing year makes the pooled rates `NA`.
 
 ## See also
 
@@ -289,7 +311,7 @@ asr_with_pop <- create_asr(data, year, sex, cancer, show_pop = TRUE)
 head((asr_with_pop))
 #> # A tibble: 6 × 13
 #>   year  sex   cancer    pop no_cases    cr asr_cn2000 asr_wld85 truncr_cn2000
-#>   <chr> <chr> <chr>   <int>    <dbl> <dbl>      <dbl>     <dbl>         <dbl>
+#>   <chr> <chr> <chr>   <dbl>    <dbl> <dbl>      <dbl>     <dbl>         <dbl>
 #> 1 2021  0     101    687356       38  5.53       3.74      3.79          5.6 
 #> 2 2021  0     102    687356        5  0.73       0.71      0.71          1.29
 #> 3 2021  0     103    687356       59  8.58       4.53      4.85          6.13

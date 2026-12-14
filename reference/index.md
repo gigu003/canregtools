@@ -32,6 +32,9 @@
 
   Merge elements from objects of class `canregs`, `fbswicds`, or `asrs`
 
+- [`cr_split()`](https://gigu003.github.io/canregtools/reference/cr_split.md)
+  : Split registry data by registry code
+
 - [`cr_map()`](https://gigu003.github.io/canregtools/reference/cr_map.md)
   : Set registry grouping mappings for cr_reframe
 
@@ -62,14 +65,10 @@
   [`validate_canreg()`](https://gigu003.github.io/canregtools/reference/validate_cases.md)
   [`validate_fbswicd()`](https://gigu003.github.io/canregtools/reference/validate_cases.md)
   : Validate cancer registry data
-
+- [`check_canregs()`](https://gigu003.github.io/canregtools/reference/check_canregs.md)
+  : Check registry data completeness before counting
 - [`is_valid_canreg()`](https://gigu003.github.io/canregtools/reference/is_valid_canreg.md)
   : Test whether a validation result contains no errors
-
-- [`validate_canreg_report()`](https://gigu003.github.io/canregtools/reference/validate_canreg_report.md)
-  :
-
-  Validate a `canreg_report` object
 
 ## Age splitting and rates
 
@@ -150,31 +149,6 @@
 - [`tidy_var()`](https://gigu003.github.io/canregtools/reference/tidy_var.md)
   : Reformat variable values for Cancer Registration in China
 
-## Reports and visualization
-
-- [`create_canreg_report_data()`](https://gigu003.github.io/canregtools/reference/create_canreg_report_data.md)
-  : Create a standardized cancer registry report data object
-
-- [`create_report()`](https://gigu003.github.io/canregtools/reference/create_report.md)
-  : Render standardized cancer registry reports from built-in templates
-
-- [`new_canreg_report()`](https://gigu003.github.io/canregtools/reference/new_canreg_report.md)
-  :
-
-  Construct a `canreg_report` object
-
-- [`draw_barchart()`](https://gigu003.github.io/canregtools/reference/draw_barchart.md)
-  : Draw Grouped Bar Charts with Facets
-
-- [`draw_dumbbell()`](https://gigu003.github.io/canregtools/reference/draw_dumbbell.md)
-  : Plot dumbbell chart
-
-- [`draw_linechart()`](https://gigu003.github.io/canregtools/reference/draw_linechart.md)
-  : Draw a Custom Line Chart Using Base R
-
-- [`draw_pyramid()`](https://gigu003.github.io/canregtools/reference/draw_pyramid.md)
-  : Plot a population pyramid
-
 ## Dictionaries and utilities
 
 - [`del_dict_files()`](https://gigu003.github.io/canregtools/reference/del_dict_files.md)
@@ -183,7 +157,7 @@
 - [`ls_attrs()`](https://gigu003.github.io/canregtools/reference/ls_attrs.md)
   :
 
-  list built-in attributes name used in
+  List available grouping attributes used in
   [`cr_reframe()`](https://gigu003.github.io/canregtools/reference/cr_reframe.md)
 
 - [`ls_dict()`](https://gigu003.github.io/canregtools/reference/ls_dict.md)

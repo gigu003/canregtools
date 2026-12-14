@@ -46,11 +46,74 @@ also available in the package website at
 library(canregtools)
 data("canregs")
 registry <- canregs[[1]]
-summary_object <- count_canreg(registry, cancer_type = "big")
+checks <- check_canregs(registry)  # tables, population, coverage, issues
+# checks$coverage
+# check_canregs(registry, format = "table", compact = FALSE)  # population rows
+summary_object <- count_canreg(registry, cancer_type = "big",
+                               drop_missing_pop = FALSE)
 
 asr <- create_asr(summary_object, year, sex, cancer)
 quality <- create_quality(summary_object, cancer)
 age_rate <- create_age_rate(summary_object)
+```
+
+[`check_canregs()`](https://gigu003.github.io/canregtools/reference/check_canregs.md)
+checks table availability, POP population/death counts, and population
+coverage of incidence/mortality years. It does not inspect case coding
+fields or individual missing case values. Use
+[`validate_cases()`](https://gigu003.github.io/canregtools/reference/validate_cases.md)
+or
+[`validate_canreg()`](https://gigu003.github.io/canregtools/reference/validate_cases.md)
+for individual case validity and relationships between variables.
+
+Rate and quality calculations share population coverage rules. Missing
+population retains counts and yields `NA` rates. Population sums retain
+missing values. Set `drop_missing_pop = TRUE` to remove years absent
+from population. Use `count_canreg(..., drop_invalid_pop = TRUE)` to
+also remove years with incomplete age/sex coverage or missing,
+non-finite or non-positive population. Counting reports exclusions in
+one warning grouped by reason and year.
+
+Merged objects retain source codes in their component tables, including
+population. The default identifier is the common city or province code
+when possible; this indicates a common parent, not complete area
+coverage.
+
+``` r
+
+merged <- cr_merge(canregs)  # or cr_merge(canregs, regicode = "selected")
+counted <- count_canreg(merged)  # one fbswicd retaining source columns
+asr_by_source <- create_asr(counted, regicode, year, sex, cancer)
+quality_by_source <- create_quality(counted, regicode, year, sex, cancer)
+age_rates_by_source <- create_age_rate(counted, regicode, year, sex, cancer)
+asr_pooled <- create_asr(counted, year, sex, cancer)
+by_source <- count_canreg(merged, by_regicode = TRUE)  # fbswicds
+# For repeated sources across input members, cases and population are added.
+# Use sum_regicode = FALSE to reject repeated sources instead.
+by_source <- count_canreg(canregs, by_regicode = TRUE, sum_regicode = FALSE)
+```
+
+For multiple indicators by registry, count once and merge the counted
+list once. Include `regicode` in each calculation to keep registry
+results separate.
+
+``` r
+
+counted <- cr_merge(count_canreg(canregs))
+asr <- create_asr(counted, regicode, year, sex, cancer)
+quality <- create_quality(counted, regicode, year, sex, cancer)
+age_rate <- create_age_rate(counted, regicode, year, sex, cancer)
+```
+
+Multiple summary levels remain distinct when reframing counted
+registries:
+
+``` r
+
+fbsw <- count_canreg(canregs)
+fbsw2 <- cr_reframe(fbsw, strat = c("province", "area_type", "registry"))
+fbsw3 <- cr_merge(fbsw2)
+quality <- create_quality(fbsw3, regicode, year, sex, cancer)
 ```
 
 Registry dictionaries can be isolated by project. User overrides are
@@ -79,7 +142,7 @@ The main workflow is:
 
 ``` text
 Excel/data frames -> canreg(s) -> fbswicd(s)
-                  -> rates, quality indicators, and reports
+                  -> rates, quality indicators, and statistical comparisons
 ```
 
 For detailed input requirements, data-management functions, validation,
@@ -120,6 +183,9 @@ vignette](https://gigu003.github.io/canregtools/articles/using-canregtools.html)
 
   Merge elements from objects of class `canregs`, `fbswicds`, or `asrs`
 
+- [`cr_split()`](https://gigu003.github.io/canregtools/reference/cr_split.md)
+  : Split registry data by registry code
+
 - [`cr_map()`](https://gigu003.github.io/canregtools/reference/cr_map.md)
   : Set registry grouping mappings for cr_reframe
 
@@ -150,14 +216,10 @@ vignette](https://gigu003.github.io/canregtools/articles/using-canregtools.html)
   [`validate_canreg()`](https://gigu003.github.io/canregtools/reference/validate_cases.md)
   [`validate_fbswicd()`](https://gigu003.github.io/canregtools/reference/validate_cases.md)
   : Validate cancer registry data
-
+- [`check_canregs()`](https://gigu003.github.io/canregtools/reference/check_canregs.md)
+  : Check registry data completeness before counting
 - [`is_valid_canreg()`](https://gigu003.github.io/canregtools/reference/is_valid_canreg.md)
   : Test whether a validation result contains no errors
-
-- [`validate_canreg_report()`](https://gigu003.github.io/canregtools/reference/validate_canreg_report.md)
-  :
-
-  Validate a `canreg_report` object
 
 ## Age splitting and rates
 
@@ -238,31 +300,6 @@ vignette](https://gigu003.github.io/canregtools/articles/using-canregtools.html)
 - [`tidy_var()`](https://gigu003.github.io/canregtools/reference/tidy_var.md)
   : Reformat variable values for Cancer Registration in China
 
-## Reports and visualization
-
-- [`create_canreg_report_data()`](https://gigu003.github.io/canregtools/reference/create_canreg_report_data.md)
-  : Create a standardized cancer registry report data object
-
-- [`create_report()`](https://gigu003.github.io/canregtools/reference/create_report.md)
-  : Render standardized cancer registry reports from built-in templates
-
-- [`new_canreg_report()`](https://gigu003.github.io/canregtools/reference/new_canreg_report.md)
-  :
-
-  Construct a `canreg_report` object
-
-- [`draw_barchart()`](https://gigu003.github.io/canregtools/reference/draw_barchart.md)
-  : Draw Grouped Bar Charts with Facets
-
-- [`draw_dumbbell()`](https://gigu003.github.io/canregtools/reference/draw_dumbbell.md)
-  : Plot dumbbell chart
-
-- [`draw_linechart()`](https://gigu003.github.io/canregtools/reference/draw_linechart.md)
-  : Draw a Custom Line Chart Using Base R
-
-- [`draw_pyramid()`](https://gigu003.github.io/canregtools/reference/draw_pyramid.md)
-  : Plot a population pyramid
-
 ## Dictionaries and utilities
 
 - [`del_dict_files()`](https://gigu003.github.io/canregtools/reference/del_dict_files.md)
@@ -271,7 +308,7 @@ vignette](https://gigu003.github.io/canregtools/articles/using-canregtools.html)
 - [`ls_attrs()`](https://gigu003.github.io/canregtools/reference/ls_attrs.md)
   :
 
-  list built-in attributes name used in
+  List available grouping attributes used in
   [`cr_reframe()`](https://gigu003.github.io/canregtools/reference/cr_reframe.md)
 
 - [`ls_dict()`](https://gigu003.github.io/canregtools/reference/ls_dict.md)

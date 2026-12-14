@@ -12,7 +12,7 @@ registry <- canregs[[1]]
 `canregtools` is organised around a practical population-based cancer
 registry workflow. It helps users move from registry files or data
 frames to standardised case records, age-grouped cancer counts, rates,
-data-quality indicators, and analysis-ready reports.
+data-quality indicators, and statistical comparisons.
 
 The package uses two main object types. A `canreg` object keeps the
 registry at the record level. An `fbswicd` object keeps the same
@@ -138,18 +138,54 @@ population years:
 
 ``` r
 
-selected <- cr_select(canregs, pop_n_years == 3)
+selected <- cr_select(canregs, n_pop_years == 3)
 selected <- cr_select(
   canregs,
   all(pop_years %in% as.character(2018:2022))
 )
 ```
 
-The `index` argument can also select by registry names, positions, or a
-logical vector. For example,
-`cr_select(canregs, index = c("410103", "410307"))` keeps only the named
-elements. For a summary collection, conditions can refer to summary
-indicators such as `inci` or `mv`.
+The `subset` argument selects by list names, positions, or a logical
+vector. For example,
+`cr_select(canregs, subset = c("410103", "410307"))` keeps those named
+elements. `exclude` instead matches registry codes. The legacy `index`
+argument remains an alias for `subset`.
+
+Use `years` to restrict metric calculations, and `by_year = TRUE` to
+evaluate metrics separately for each year. `year_rule = "all"` requires
+every evaluated year to satisfy all metric conditions; `"any"` requires
+at least one year to satisfy all conditions together. Missing requested
+years fail. The legacy `year_match` argument remains an alias for
+`year_rule`.
+
+``` r
+
+selected <- cr_select(
+  canregs, inci > 250, mort < 200,
+  years = 2020:2022, by_year = TRUE, year_rule = "all"
+)
+# Population coverage is independent of the metric calculation period
+selected <- cr_select(
+  canregs,
+  all(as.character(2018:2022) %in% pop_years),
+  mi > 0.5,
+  years = 2020:2022, by_year = TRUE, year_rule = "any"
+)
+```
+
+The four population expression variables are `pop` (the original table),
+`pop_years` (unique sorted year labels), `n_pop_years` (label count),
+and `pop_year_range` (lower and upper calendar bounds). These are
+expression variables, not function arguments. Use
+`setequal(pop_years, ...)` for exact coverage, or
+`all(pop_years %in% ...)` to restrict existing labels to a set. A period
+such as `"2003-2007"` counts as one label, with bounds 2003 and 2007; it
+does not demonstrate complete annual coverage.
+
+Selection returns complete original registry elements. It does not
+delete years outside the evaluation period. Use
+[`cr_filter()`](https://gigu003.github.io/canregtools/reference/cr_filter.md)
+for that operation.
 
 ### Filter rows with `cr_filter()`
 
@@ -368,7 +404,7 @@ head(asr)
 head(quality)
 #> # A tibble: 6 × 14
 #>   year  sex   cancer    rks   fbs  inci   sws  mort    mi    mv   dco    ub
-#>   <chr> <chr> <chr>   <int> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>
+#>   <chr> <chr> <chr>   <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>
 #> 1 9000  0     101    687356    38  5.53    20  2.91  0.53  73.7  2.63     0
 #> 2 9000  0     102    687356     5  0.73     2  0.29  0.4   40    0        0
 #> 3 9000  0     103    687356    59  8.58    58  8.44  0.98  74.6  0        0
@@ -418,6 +454,38 @@ registries in the same stratum. These functions should be used only
 after checking that the registries use compatible years, age groups,
 cancer classifications, and population definitions.
 
+## Shared data rules
+
+Year and sex identifiers in analytical outputs are character columns.
+Case counts must be finite and non-negative. Absent age rows within
+observed summary strata are completed as zero counts using the
+population schema. Population counts retain missing values during
+aggregation.
+
+[`create_asr()`](https://gigu003.github.io/canregtools/reference/create_asr.md),
+[`create_age_rate()`](https://gigu003.github.io/canregtools/reference/create_age_rate.md)
+and
+[`create_quality()`](https://gigu003.github.io/canregtools/reference/create_quality.md)
+use the same population coverage checks. Incomplete population within a
+contributing year keeps counts available and makes population-dependent
+rates `NA`, including when pooling years. Count-based quality
+proportions remain available. `drop_missing_pop = TRUE` excludes years
+entirely absent from the population table. Its default `FALSE` retains
+those years.
+
+``` r
+
+fbsw <- count_canreg(canregs, drop_missing_pop = FALSE)
+asr <- create_asr(fbsw, year, sex, cancer, show_se = TRUE)
+age_rate <- create_age_rate(fbsw, year, sex, cancer)
+quality <- create_quality(fbsw, year, sex, cancer)
+
+# ASR results retain the event used in their calculation.
+comparisons <- cr_test(asr, reference = reference_asr)
+# Use explicit events for legacy objects without event metadata.
+comparisons <- cr_test(legacy_asr, test = "inci", reference = reference_asr)
+```
+
 ## The complete user workflow
 
 From a user’s perspective, the normal sequence is:
@@ -430,7 +498,7 @@ From a user’s perspective, the normal sequence is:
     to obtain `fbswicd` objects;
 5.  calculate rates, quality indicators, age-specific results, and site
     or morphology summaries; and
-6.  compare registries or pass the results to a report workflow.
+6.  compare registries and assess time trends.
 
 The sample data illustrate the complete path:
 
@@ -456,14 +524,85 @@ head(asr[c("year", "sex", "cancer", "cr", "asr_cn2000", "asr_wld85")])
 #> 6 2021  0     106    18.6       11.5      11.4
 ```
 
-For an audit-oriented workflow,
+Use
+[`check_canregs()`](https://gigu003.github.io/canregtools/reference/check_canregs.md)
+before counting to inspect table availability, population counts, and
+population coverage for case years:
+
+``` r
+
+completeness <- check_canregs(canregs)
+head(completeness$coverage)
+#> # A tibble: 3 × 9
+#>   registry regicode year  FBcases SWcases pop_present strata_complete
+#>   <chr>    <chr>    <chr> <lgl>   <lgl>   <lgl>       <lgl>          
+#> 1 410103   410103   2021  TRUE    TRUE    TRUE        TRUE           
+#> 2 410307   410307   2021  TRUE    TRUE    TRUE        TRUE           
+#> 3 411721   411721   2016  TRUE    TRUE    TRUE        TRUE           
+#> # ℹ 2 more variables: rks_complete <lgl>, death_complete <lgl>
+head(completeness$issues)
+#> Cancer registry validation
+#> - Error groups: 0
+#> - Warning groups: 6
+#>  regicode year component variable severity n_issues
+#>    410103 <NA>       POP    death  warning        1
+#>    410103 <NA>    canreg  SFcases  warning        1
+#>    410307 <NA>       POP    death  warning        1
+#>    410307 <NA>    canreg  SFcases  warning        1
+#>    411721 <NA>       POP    death  warning        1
+#>    411721 <NA>    canreg  SFcases  warning        1
+#>                                message
+#>       Missing required columns: death.
+#>  Missing required components: SFcases.
+#>       Missing required columns: death.
+#>  Missing required components: SFcases.
+#>       Missing required columns: death.
+#>  Missing required components: SFcases.
+```
+
+Missing optional `death` counts are warnings. Missing `rks` and invalid
+population counts are errors. Use
+[`validate_cases()`](https://gigu003.github.io/canregtools/reference/validate_cases.md)
+to check individual incidence and mortality records:
+
+``` r
+
+incidence_issues <- validate_cases(registry$FBcases, type = "incidence")
+mortality_issues <- validate_cases(registry$SWcases, type = "mortality")
+head(incidence_issues)
+#> Cancer registry validation
+#> - Errors: 6
+#> - Warnings: 0
+#>  registry component  row        variable severity       rule
+#>      <NA>   FBcases  996 inciden/deathda    error date_order
+#>      <NA>   FBcases 1197 inciden/deathda    error date_order
+#>      <NA>   FBcases 1853 inciden/deathda    error date_order
+#>      <NA>   FBcases 1952 inciden/deathda    error date_order
+#>      <NA>   FBcases 2035 inciden/deathda    error date_order
+#>      <NA>   FBcases 2045 inciden/deathda    error date_order
+#>                                        message
+#>  `deathda` must not be earlier than `inciden`.
+#>  `deathda` must not be earlier than `inciden`.
+#>  `deathda` must not be earlier than `inciden`.
+#>  `deathda` must not be earlier than `inciden`.
+#>  `deathda` must not be earlier than `inciden`.
+#>  `deathda` must not be earlier than `inciden`.
+head(mortality_issues)
+#> Cancer registry validation
+#> - Errors: 0
+#> - Warnings: 1
+#>  registry component  row variable severity        rule
+#>      <NA>   SWcases 1024    icd10  warning code_format
+#>                                         message
+#>  ICD-10 values should use a C00-D48 style code.
+```
+
+[`validate_population()`](https://gigu003.github.io/canregtools/reference/validate_cases.md)
+checks an individual population table.
 [`validate_canreg()`](https://gigu003.github.io/canregtools/reference/validate_cases.md)
-and
+checks a complete registry or collection, and
 [`validate_fbswicd()`](https://gigu003.github.io/canregtools/reference/validate_cases.md)
-are available as optional checks before or after the summary step. They
-return structured issue tables without modifying the input; they
-complement, rather than replace, review of the source data and analysis
-assumptions.
+checks summary objects.
 
 ## Overall and sex-specific summary rows
 

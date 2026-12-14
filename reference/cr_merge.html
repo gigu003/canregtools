@@ -45,31 +45,31 @@ fbswicd, asr, quality, age_rate, or summary."><meta property="og:image" content=
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">cr_merge</span><span class="op">(</span><span class="va">data</span><span class="op">)</span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">cr_merge</span><span class="op">(</span><span class="va">data</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'canregs'</span></span>
-<span><span class="fu">cr_merge</span><span class="op">(</span><span class="va">data</span><span class="op">)</span></span>
+<span><span class="fu">cr_merge</span><span class="op">(</span><span class="va">data</span>, regicode <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'fbswicds'</span></span>
-<span><span class="fu">cr_merge</span><span class="op">(</span><span class="va">data</span><span class="op">)</span></span>
+<span><span class="fu">cr_merge</span><span class="op">(</span><span class="va">data</span>, regicode <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'asrs'</span></span>
-<span><span class="fu">cr_merge</span><span class="op">(</span><span class="va">data</span><span class="op">)</span></span>
+<span><span class="fu">cr_merge</span><span class="op">(</span><span class="va">data</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'qualities'</span></span>
-<span><span class="fu">cr_merge</span><span class="op">(</span><span class="va">data</span><span class="op">)</span></span>
+<span><span class="fu">cr_merge</span><span class="op">(</span><span class="va">data</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'age_rates'</span></span>
-<span><span class="fu">cr_merge</span><span class="op">(</span><span class="va">data</span><span class="op">)</span></span>
+<span><span class="fu">cr_merge</span><span class="op">(</span><span class="va">data</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'site_morps'</span></span>
-<span><span class="fu">cr_merge</span><span class="op">(</span><span class="va">data</span><span class="op">)</span></span>
+<span><span class="fu">cr_merge</span><span class="op">(</span><span class="va">data</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'checks'</span></span>
-<span><span class="fu">cr_merge</span><span class="op">(</span><span class="va">data</span><span class="op">)</span></span>
+<span><span class="fu">cr_merge</span><span class="op">(</span><span class="va">data</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'summaries'</span></span>
-<span><span class="fu">cr_merge</span><span class="op">(</span><span class="va">data</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">cr_merge</span><span class="op">(</span><span class="va">data</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -80,6 +80,17 @@ fbswicd, asr, quality, age_rate, or summary."><meta property="og:image" content=
 <dd><p>An object with class of <code>canregs</code>, <code>fbswicds</code>, <code>asrs</code>,
 <code>qualities</code>, <code>age_rates</code>, or <code>summaries</code>.</p></dd>
 
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Arguments passed to methods.</p></dd>
+
+
+<dt id="arg-regicode">regicode<a class="anchor" aria-label="anchor" href="#arg-regicode"></a></dt>
+<dd><p>Optional scalar identifier for a merged <code>canreg</code> or
+<code>fbswicd</code>. By default, six-digit source codes use their common city
+(first four digits plus <code>00</code>) or province (first two plus <code>0000</code>).
+Other combinations use <code>merged:</code> plus URL-encoded source identifiers.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -87,10 +98,18 @@ fbswicd, asr, quality, age_rate, or summary."><meta property="og:image" content=
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Merged <code>canreg</code> objects store original registry identifiers in
-<code>source_regicodes</code>. For multiple sources, the scalar <code>regicode</code> is
-<code>merged:</code> followed by URL-encoded source codes joined with <code>+</code>. A single
-source retains its identifier. Case-level source identifiers are retained.</p>
+    <p>Registry data retain a source <code>regicode</code> column in every component.
+Raw population retains its original age structure. Counted population is
+completed separately for each input before combining like source strata;
+missing values are retained. <code>source_regicodes</code> records original sources.
+An inferred administrative code denotes a common parent, not complete
+coverage of that area. Nested merges retain original source identifiers.
+Counted summary group identifiers are recorded in <code>group_regicodes</code> when
+they differ from original sources and the top-level identifier.
+Repeated raw sources are added without deduplication; their populations
+are completed on the default 19-group schedule before addition.
+ASR event metadata is retained for compatible inputs; mixing incidence
+and mortality ASR inputs causes an error.</p>
     </div>
 
     <div class="section level2">

@@ -30,6 +30,16 @@ cr_reframe(x, strat = "registry")
 
 Reframed canregs or fbswicds.
 
+## Details
+
+For counted inputs, each group is aggregated and its code is stored in
+the `regicode` column of summary, population and site/morphology tables.
+Original registry codes remain in `source_regicodes` and exclusion
+records. Multiple stratifications produce overlapping summaries; include
+`regicode` when calculating indicators after
+[`cr_merge()`](https://gigu003.github.io/canregtools/reference/cr_merge.md)
+to keep groups separate.
+
 ## Examples
 
 ``` r

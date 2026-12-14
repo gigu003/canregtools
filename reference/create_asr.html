@@ -66,7 +66,8 @@ of variance, standard errors, confidence intervals, and population data.</p>
 <span>  show_var <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  show_se <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  show_ci <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  collapse <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  collapse <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  drop_missing_pop <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'canregs'</span></span>
@@ -85,7 +86,8 @@ of variance, standard errors, confidence intervals, and population data.</p>
 <span>  show_var <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  show_se <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  show_ci <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  collapse <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  collapse <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  drop_missing_pop <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'canreg'</span></span>
@@ -103,7 +105,8 @@ of variance, standard errors, confidence intervals, and population data.</p>
 <span>  show_pop <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  show_var <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  show_se <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  show_ci <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  show_ci <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  drop_missing_pop <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'fbswicds'</span></span>
@@ -121,7 +124,8 @@ of variance, standard errors, confidence intervals, and population data.</p>
 <span>  show_var <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  show_se <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  show_ci <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  collapse <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  collapse <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  drop_missing_pop <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'fbswicd'</span></span>
@@ -138,7 +142,8 @@ of variance, standard errors, confidence intervals, and population data.</p>
 <span>  show_pop <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  show_var <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  show_se <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  show_ci <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  show_ci <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  drop_missing_pop <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -236,6 +241,13 @@ or not.</p></dd>
 <dt id="arg-collapse">collapse<a class="anchor" aria-label="anchor" href="#arg-collapse"></a></dt>
 <dd><p>Logical value whether output result as asr or asrs.</p></dd>
 
+
+<dt id="arg-drop-missing-pop">drop_missing_pop<a class="anchor" aria-label="anchor" href="#arg-drop-missing-pop"></a></dt>
+<dd><p>Logical. If <code>TRUE</code>, exclude summary years absent
+from the population table before grouping. The default <code>FALSE</code> retains
+counts and returns <code>NA</code> rates. Both modes retain counts with <code>NA</code> rates
+for years whose population table has incomplete age groups.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -243,7 +255,9 @@ or not.</p></dd>
 The <code>cumur</code> column gives the cumulative incidence or mortality rate for
 ages 0–74 as a percentage. It is 100 times the sum of age-specific
 rates (count divided by population) weighted by the width in years of
-each age group through 70–74.</p>
+each age group through 70–74.
+The <code>event</code> attribute records the count variable (<code>fbs</code> or <code>sws</code>) and is
+retained through batch calculations and <code><a href="cr_merge.html">cr_merge()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -263,7 +277,15 @@ Within each observed year/sex/cancer stratum, absent summary age rows
 are interpreted as zero counts and completed from matching population
 age groups. Entirely absent strata are not inferred. Supplied missing,
 non-finite, or negative counts cause an error; population rows are never
-invented or filled with zero.</p>
+invented or filled with zero.
+Empty summary input causes an error identifying the registry. Batch
+calculations skip empty registries with a warning listing their codes.
+Summary years absent from the population table follow <code>drop_missing_pop</code>.
+Warnings identify the affected registry and years when grouped by year.
+Within retained years, incomplete or non-positive age-group population
+produces <code>NA</code> rates, variances, standard errors, confidence limits and
+population totals for affected strata. Case counts are retained. When
+pooling years, any incomplete contributing year makes the pooled rates <code>NA</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -332,7 +354,7 @@ invented or filled with zero.</p>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="op">(</span><span class="va">asr_with_pop</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 13</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   year  sex   cancer    pop no_cases    cr asr_cn2000 asr_wld85 truncr_cn2000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> 2021  0     101    <span style="text-decoration: underline;">687</span>356       38  5.53       3.74      3.79          5.6 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> 2021  0     102    <span style="text-decoration: underline;">687</span>356        5  0.73       0.71      0.71          1.29</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> 2021  0     103    <span style="text-decoration: underline;">687</span>356       59  8.58       4.53      4.85          6.13</span>

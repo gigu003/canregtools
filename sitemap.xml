@@ -17,6 +17,7 @@
 <url><loc>https://gigu003.github.io/canregtools/reference/calc_ax.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/canregs.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/canregtools-package.html</loc></url>
+<url><loc>https://gigu003.github.io/canregtools/reference/check_canregs.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/ci5_xii_china.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/classify_areacode.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/classify_childhood.html</loc></url>
@@ -36,22 +37,17 @@
 <url><loc>https://gigu003.github.io/canregtools/reference/cr_reframe.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/cr_rename.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/cr_select.html</loc></url>
+<url><loc>https://gigu003.github.io/canregtools/reference/cr_split.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/cr_test.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/create_age_rate.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/create_asr.html</loc></url>
-<url><loc>https://gigu003.github.io/canregtools/reference/create_canreg_report_data.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/create_quality.html</loc></url>
-<url><loc>https://gigu003.github.io/canregtools/reference/create_report.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/create_site_morp.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/cumrate.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/cumrisk.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/cutage.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/del_dict_files.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/detect_anomaly.html</loc></url>
-<url><loc>https://gigu003.github.io/canregtools/reference/draw_barchart.html</loc></url>
-<url><loc>https://gigu003.github.io/canregtools/reference/draw_dumbbell.html</loc></url>
-<url><loc>https://gigu003.github.io/canregtools/reference/draw_linechart.html</loc></url>
-<url><loc>https://gigu003.github.io/canregtools/reference/draw_pyramid.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/drop_others.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/drop_total.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/esti_fbswicd.html</loc></url>
@@ -68,7 +64,6 @@
 <url><loc>https://gigu003.github.io/canregtools/reference/ls_dict_files.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/ls_vars.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/lt.html</loc></url>
-<url><loc>https://gigu003.github.io/canregtools/reference/new_canreg_report.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/quality.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/read_canreg.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/reset_dict.html</loc></url>
@@ -77,7 +72,6 @@
 <url><loc>https://gigu003.github.io/canregtools/reference/tidy_sex.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/tidy_var.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/truncrate.html</loc></url>
-<url><loc>https://gigu003.github.io/canregtools/reference/validate_canreg_report.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/validate_cases.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/write_regicode.html</loc></url>
 <url><loc>https://gigu003.github.io/canregtools/reference/write_registry.html</loc></url>

@@ -56,11 +56,25 @@ systems.</p>
 <span>  age_breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">85</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  label_tail <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  cancer_type <span class="op">=</span> <span class="st">"big"</span>,</span>
-<span>  strategy <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"batch"</span>, <span class="st">"registry"</span><span class="op">)</span></span>
+<span>  strategy <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"batch"</span>, <span class="st">"registry"</span><span class="op">)</span>,</span>
+<span>  drop_missing_pop <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  quiet <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  by_regicode <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  sum_regicode <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  drop_invalid_pop <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'canregs'</span></span>
-<span><span class="fu">count_canreg</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span>, strategy <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"batch"</span>, <span class="st">"registry"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">count_canreg</span><span class="op">(</span></span>
+<span>  <span class="va">x</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  strategy <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"batch"</span>, <span class="st">"registry"</span><span class="op">)</span>,</span>
+<span>  drop_missing_pop <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  quiet <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  by_regicode <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  sum_regicode <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  drop_invalid_pop <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'canreg'</span></span>
 <span><span class="fu">count_canreg</span><span class="op">(</span></span>
@@ -68,7 +82,12 @@ systems.</p>
 <span>  age_breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">85</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  label_tail <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  cancer_type <span class="op">=</span> <span class="st">"big"</span>,</span>
-<span>  strategy <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"batch"</span>, <span class="st">"registry"</span><span class="op">)</span></span>
+<span>  strategy <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"batch"</span>, <span class="st">"registry"</span><span class="op">)</span>,</span>
+<span>  drop_missing_pop <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  quiet <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  by_regicode <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  sum_regicode <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  drop_invalid_pop <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -111,6 +130,39 @@ input data is a vector of ICD-10 codes, or object with class of
 Use "registry" for the original one-registry-at-a-time path.</p></dd>
 
 
+<dt id="arg-drop-missing-pop">drop_missing_pop<a class="anchor" aria-label="anchor" href="#arg-drop-missing-pop"></a></dt>
+<dd><p>Logical. If <code>TRUE</code>, exclude years absent from each
+registry's population table from all summary components. The default
+<code>FALSE</code> retains their counts. Years with incomplete age-group population
+remain in either mode.</p></dd>
+
+
+<dt id="arg-quiet">quiet<a class="anchor" aria-label="anchor" href="#arg-quiet"></a></dt>
+<dd><p>Logical. Defaults to <code>TRUE</code> to suppress progress and messages.
+Set to <code>FALSE</code> to display progress. Warnings and errors are retained.</p></dd>
+
+
+<dt id="arg-by-regicode">by_regicode<a class="anchor" aria-label="anchor" href="#arg-by-regicode"></a></dt>
+<dd><p>Logical. If <code>TRUE</code>, split source registries inside every
+input member and return a flat <code>fbswicds</code> list named by source code.
+The default <code>FALSE</code> retains the input object's counting units.</p></dd>
+
+
+<dt id="arg-sum-regicode">sum_regicode<a class="anchor" aria-label="anchor" href="#arg-sum-regicode"></a></dt>
+<dd><p>Logical. With <code>by_regicode = TRUE</code>, sum repeated sources
+across members by default. <code>FALSE</code> errors on repeated source codes.
+Summation adds cases and population without deduplicating records.
+Ignored when <code>by_regicode = FALSE</code>.</p></dd>
+
+
+<dt id="arg-drop-invalid-pop">drop_invalid_pop<a class="anchor" aria-label="anchor" href="#arg-drop-invalid-pop"></a></dt>
+<dd><p>Logical. Default <code>FALSE</code>. If <code>TRUE</code>, remove whole
+source-registry years with absent population, incomplete or duplicate
+standard age schedules, incomplete sex coverage, or missing, non-finite
+or non-positive <code>rks</code>. Filtering precedes counting and source summation.
+Exclusions are reported in one warning grouped by reason and year.</p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Additional arguments passed to the method for individual
 <code>canreg</code> objects.</p></dd>
@@ -119,6 +171,20 @@ Use "registry" for the original one-registry-at-a-time path.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Object with class of 'fbswicd' or 'fbswicds'.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Missing population counts (<code>rks</code>, including blank values) are
+retained without emitting per-record diagnostic messages. Case counting
+continues and affected population groups retain <code>NA</code>, including after age
+aggregation or interpolation. Other invalid population counts still error.
+Missing rows in a standard population age schedule are completed with
+<code>NA</code> population counts so case counting can continue.
+If input population contains <code>regicode</code>, source codes are retained in
+summary, population, and site/morphology tables. A single <code>canreg</code> still
+returns one <code>fbswicd</code>; use <code>regicode</code> as a grouping variable in rate and
+quality calculations to obtain source-specific results. Omitting it pools
+sources at calculation time. <code>by_regicode = TRUE</code> instead returns a list.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

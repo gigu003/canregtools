@@ -12,7 +12,9 @@ is_valid_canreg(x)
 
 - x:
 
-  A `canreg` or `canregs` object, or a `canreg_validation` result.
+  A `canreg` or `canregs` object, a `canreg_check` list returned by
+  [`check_canregs()`](https://gigu003.github.io/canregtools/reference/check_canregs.md),
+  or a `canreg_validation` result.
 
 ## Value
 

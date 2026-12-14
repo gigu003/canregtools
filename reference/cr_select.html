@@ -48,22 +48,82 @@ preserving the class of the input object.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">cr_select</span><span class="op">(</span><span class="va">data</span>, <span class="va">...</span>, index <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span><span class="op">)</span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">cr_select</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  subset <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  exclude <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  years <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  by_year <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  year_rule <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"all"</span>, <span class="st">"any"</span><span class="op">)</span>,</span>
+<span>  index <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  year_match <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'canregs'</span></span>
-<span><span class="fu">cr_select</span><span class="op">(</span><span class="va">data</span>, <span class="va">...</span>, index <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">cr_select</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  subset <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  exclude <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  years <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  by_year <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  year_rule <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"all"</span>, <span class="st">"any"</span><span class="op">)</span>,</span>
+<span>  index <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  year_match <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'asrs'</span></span>
-<span><span class="fu">cr_select</span><span class="op">(</span><span class="va">data</span>, <span class="va">...</span>, index <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">cr_select</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  subset <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  exclude <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  years <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  by_year <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  year_rule <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"all"</span>, <span class="st">"any"</span><span class="op">)</span>,</span>
+<span>  index <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  year_match <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'age_rates'</span></span>
-<span><span class="fu">cr_select</span><span class="op">(</span><span class="va">data</span>, <span class="va">...</span>, index <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">cr_select</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  subset <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  exclude <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  years <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  by_year <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  year_rule <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"all"</span>, <span class="st">"any"</span><span class="op">)</span>,</span>
+<span>  index <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  year_match <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'fbswicds'</span></span>
-<span><span class="fu">cr_select</span><span class="op">(</span><span class="va">data</span>, <span class="va">...</span>, index <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">cr_select</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  subset <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  exclude <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  years <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  by_year <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  year_rule <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"all"</span>, <span class="st">"any"</span><span class="op">)</span>,</span>
+<span>  index <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  year_match <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'summaries'</span></span>
-<span><span class="fu">cr_select</span><span class="op">(</span><span class="va">data</span>, <span class="va">...</span>, index <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">cr_select</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  subset <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  exclude <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  years <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  by_year <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  year_rule <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"all"</span>, <span class="st">"any"</span><span class="op">)</span>,</span>
+<span>  index <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  year_match <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -78,25 +138,59 @@ elements will be selected.</p></dd>
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Optional conditions or expressions used to filter elements within
 the list or data frame. Conditions are evaluated for each element of
-the input object. For <code>canregs</code> and <code>fbswicds</code>, population-year
-expressions can refer to <code>POP</code> or <code>pop</code>, respectively. The aliases
-<code>pop_years</code>, <code>pop_n_years</code>, <code>pop_year_min</code>, <code>pop_year_max</code>, and
-<code>pop_year_range</code> are also available. They mean:
-<code>pop_years</code> is the sorted unique non-missing population year labels;
-<code>pop_n_years</code> is the number of those years; <code>pop_year_min</code> and
-<code>pop_year_max</code> are the minimum and maximum calendar-year bounds; and
-<code>pop_year_range</code> is a length-two vector containing those bounds.
-Period labels such as <code>"2003-2007"</code> contribute 2003 and 2007 to the
-respective bounds. For example, use
-<code>all(pop_years %in% as.character(2018:2022))</code> to require all population years to
-fall within 2018–2022.</p></dd>
+the input object. Population expressions for <code>canregs</code> and <code>fbswicds</code>
+use four built-in variables: <code>pop</code> (the original population table),
+<code>pop_years</code> (sorted unique non-missing year labels), <code>n_pop_years</code>
+(number of those labels), and <code>pop_year_range</code> (minimum and maximum
+calendar-year bounds). Use <code>pop_year_range[1]</code> and <code>[2]</code> for the lower
+and upper bounds. Period labels such as <code>"2003-2007"</code> contribute 2003
+and 2007 to the bounds but count as one label. For example, use
+<code>all(pop_years %in% as.character(2018:2022))</code> to require all population
+year labels to fall within 2018–2022.</p></dd>
 
 
-<dt id="arg-index">index<a class="anchor" aria-label="anchor" href="#arg-index"></a></dt>
+<dt id="arg-subset">subset<a class="anchor" aria-label="anchor" href="#arg-subset"></a></dt>
 <dd><p>A vector of indices specifying the elements to
 select. This can be a character vector (matching element names), a
 numeric vector (specifying positions), or a logical vector
-(indicating inclusion).</p></dd>
+(indicating inclusion). <code>NULL</code> selects all elements. Character values
+match list names, whereas <code>exclude</code> matches registry codes.</p></dd>
+
+
+<dt id="arg-exclude">exclude<a class="anchor" aria-label="anchor" href="#arg-exclude"></a></dt>
+<dd><p>Registry codes to exclude, supplied as a character or numeric
+vector. Exclusion is applied after <code>subset</code> and before conditions. Codes
+match each element's <code>regicode</code> when available, otherwise its list name.
+If a table contains multiple registry codes, any match excludes that
+entire element. Unknown codes are ignored. Defaults to <code>NULL</code>.</p></dd>
+
+
+<dt id="arg-years">years<a class="anchor" aria-label="anchor" href="#arg-years"></a></dt>
+<dd><p>Optional vector of four-digit calendar years used to calculate
+selection metrics. Non-consecutive years are allowed. The returned
+registries retain all their original data. Supported for <code>canregs</code> and
+<code>fbswicds</code>; pooled period labels cannot be evaluated as individual years.</p></dd>
+
+
+<dt id="arg-by-year">by_year<a class="anchor" aria-label="anchor" href="#arg-by-year"></a></dt>
+<dd><p>Calculate metrics separately for each year. Defaults to
+<code>FALSE</code>, which pools the selected years before calculating metrics.</p></dd>
+
+
+<dt id="arg-year-rule">year_rule<a class="anchor" aria-label="anchor" href="#arg-year-rule"></a></dt>
+<dd><p>In annual mode, require all years (<code>"all"</code>, the default)
+or at least one year (<code>"any"</code>) to meet every metric condition on the same
+annual summary. Missing requested years and non-finite metrics fail.
+With <code>years = NULL</code>, use each registry's available years. Ignored when
+<code>by_year = FALSE</code>. Population coverage expressions refer to original data.</p></dd>
+
+
+<dt id="arg-index">index<a class="anchor" aria-label="anchor" href="#arg-index"></a></dt>
+<dd><p>Legacy alias for <code>subset</code>. Supply only one of these arguments.</p></dd>
+
+
+<dt id="arg-year-match">year_match<a class="anchor" aria-label="anchor" href="#arg-year-match"></a></dt>
+<dd><p>Legacy alias for <code>year_rule</code>. Supply only one of these.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -106,28 +200,486 @@ selected elements that meet the specified indices or conditions.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Each comma-separated condition must be satisfied by at least one
-non-missing value within an element. The conditions may be satisfied by
-different rows. To require conditions on the same row, combine them with
-<code>&amp;</code> in a single expression. Missing condition values do not count as matches.</p>
+    <p>Selection keeps entire registry elements, including all their
+original years. Use <code><a href="cr_filter.html">cr_filter()</a></code> to remove rows inside each registry.
+<code>subset</code> and <code>exclude</code> are applied before expression evaluation.</p>
+<p>Without year-based evaluation, each comma-separated condition must have
+at least one non-missing match; different rows may satisfy different
+conditions. Combine conditions with <code>&amp;</code> to require a match on the same row.</p>
+<p>Supplying <code>years</code> restricts the data used to calculate selection metrics.
+With <code>by_year = FALSE</code>, metrics are recalculated from the pooled records,
+not averaged from annual rates. With <code>by_year = TRUE</code>, every metric
+expression must hold on the same annual summary, then <code>year_rule</code> combines
+the annual results. Only <code>canregs</code> and <code>fbswicds</code> support year evaluation.
+Write registry-attribute, population-coverage, and metric conditions as
+separate comma-separated expressions. Year-based metric expressions must
+return one logical value per summary.</p>
+<p>A requested year absent from the registry fails; a missing or non-finite
+metric comparison does not count as a match. No evaluable years means no
+match. With <code>years = NULL</code>, each registry uses its own available years,
+which may differ between registries.</p>
+<p>Population variables always describe the original population table,
+independently of <code>years</code>. <code>pop_years</code> is an expression variable, not a
+function argument. Use membership, <code><a href="https://rdrr.io/r/base/sets.html" class="external-link">setequal()</a></code>, or range expressions to
+specify population coverage. Removed aliases <code>POP</code>, <code>pop_n_years</code>,
+<code>pop_year_min</code>, and <code>pop_year_max</code> are not provided.</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"canregs"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="co"># Select elements which mi greather than 0.5 from `canregs`</span></span></span>
+<span class="r-in"><span><span class="co"># Select registries with M/I greater than 0.5</span></span></span>
 <span class="r-in"><span><span class="va">canregs_mi</span> <span class="op">&lt;-</span> <span class="fu">cr_select</span><span class="op">(</span><span class="va">canregs</span>, <span class="va">mi</span> <span class="op">&gt;</span> <span class="fl">0.5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># Exclude one or several registry codes</span></span></span>
+<span class="r-in"><span><span class="fu">cr_select</span><span class="op">(</span><span class="va">canregs</span>, exclude <span class="op">=</span> <span class="st">"410103"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`410307`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $regicode</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "410307"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $FBcases</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1,480 × 12</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    registr       sex   birthda    inciden    topo  morp  beha  grad  basi  icd10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 194103071333… 2     1959-11-09 2021-10-19 C73.9 8050  3     1     7     C73.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 214103031448… 1     1967-12-12 2021-05-11 C25.9 8140  3     3     7     C25.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 214103031448… 2     1951-04-07 2021-06-13 C56.9 8441  3     3     7     C56.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 214103031531… 1     1934-02-01 2021-09-17 C15.9 8070  3     3     7     C15.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 214103031513… 2     1964-09-02 2021-08-16 C53.9 8070  3     3     7     C53.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 214103031530… 2     1945-11-29 2021-07-28 C77.9 9591  3     7     5     C85.7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 214103031534… 2     1978-08-15 2021-08-23 C50.8 8502  3     2     7     C50.8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 214103031448… 1     1997-07-03 2021-07-27 C73.9 8260  3     3     7     C73.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 214103031448… 2     1959-11-03 2021-06-05 C20.9 8140  3     3     7     C20.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 214103041402… 1     1949-11-10 2021-06-28 C15.9 8140  3     1     7     C15.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 1,470 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: autoicd10 &lt;chr&gt;, deathda &lt;date&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $SWcases</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 718 × 12</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    registr       sex   birthda    inciden    topo  morp  beha  grad  basi  icd10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 164103071130… 1     1956-01-01 2015-01-03 C34.9 8000  3     9     2     C34.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 164103051139… 1     1937-07-15 2009-04-05 C15.9 8001  3     3     7     C15.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 164103051380… 1     1972-10-17 2016-08-13 C22.0 8010  3     3     7     C22.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 174103811609… 1     1949-11-24 2017-12-02 C34.9 8070  3     9     7     C34.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 164103071119… 1     1930-02-02 2016-03-01 C06.9 8000  3     9     2     C06.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 164103071130… 2     1942-02-03 2015-06-20 C15.9 8000  3     9     2     C15.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 184103031120… 1     1941-11-12 2018-02-03 C18.9 8140  3     3     7     C18.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 164103001317… 1     1959-09-16 2016-09-27 C22.0 8170  3     9     4     C22.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 184103031120… 1     1940-06-01 2018-01-19 C25.9 8140  3     3     7     C25.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 184103031097… 2     1938-12-25 2017-11-29 C15.9 8140  3     3     7     C15.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 708 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: autoicd10 &lt;chr&gt;, deathda &lt;date&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $POP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 38 × 4</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    year  sex   agegrp   rks</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 2021  1     0       <span style="text-decoration: underline;">2</span>040</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 2021  1     1      <span style="text-decoration: underline;">16</span>184</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 2021  1     5      <span style="text-decoration: underline;">17</span>569</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 2021  1     10     <span style="text-decoration: underline;">18</span>286</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 2021  1     15     <span style="text-decoration: underline;">14</span>254</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 2021  1     20     <span style="text-decoration: underline;">10</span>963</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 2021  1     25     <span style="text-decoration: underline;">11</span>106</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 2021  1     30     <span style="text-decoration: underline;">20</span>840</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 2021  1     35     <span style="text-decoration: underline;">21</span>487</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 2021  1     40     <span style="text-decoration: underline;">16</span>946</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 28 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "canreg" "list"  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`411721`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $regicode</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "411721"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $FBcases</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2,200 × 12</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    registr       sex   age   birthda    inciden    topo  morp  beha  grad  basi </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 174117211198… 2     72    1943-10-04 2016-04-11 C00.9 8070  3     9     7    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 184117211052… 1     91    1925-02-02 2016-09-13 C01.9 8070  3     9     7    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 184117001021… 1     74    1941-09-16 2016-04-14 C01.9 8070  3     9     7    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 194117211173… 1     61    1954-08-13 2016-06-15 C02.9 8070  3     9     7    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 174117211015… 2     8     2008-03-31 2016-05-05 C02.9 9591  3     9     7    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 164117211244… 1     60    1955-11-22 2016-07-04 C03.9 8070  3     9     7    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 184117211053… 1     80    1935-08-12 2016-04-03 C03.9 8070  3     9     7    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 204117211112… 1     71    1944-06-13 2016-03-02 C05.1 8070  3     9     7    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 174117211153… 1     65    1951-03-25 2016-12-28 C05.9 8010  3     3     7    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 174117211019… 1     63    1953-01-08 2016-05-10 C05.9 8070  3     9     7    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2,190 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: deathda &lt;date&gt;, icd10 &lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $SWcases</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1,470 × 10</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    registr  sex   age   birthda    topo  morp  beha  inciden    deathda    icd10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 1641172… 1     65    1951-05-28 C02.9 8052  3     2012-09-03 2016-07-13 C02.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 1741170… 1     75    1941-10-01 C02.9 8070  3     2014-04-28 2016-12-10 C02.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 1741170… 1     67    1949-11-04 C03.0 8070  3     2015-10-04 2016-12-15 C03.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 1741170… 1     68    1948-01-15 C04.9 8070  3     2015-09-11 2016-07-29 C04.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 1741170… 1     63    1953-04-08 C06.0 8050  3     2012-11-08 2016-11-09 C06.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 1741170… 1     67    1948-12-12 C06.9 8070  3     2015-05-06 2016-07-23 C06.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 1741170… 1     66    1950-10-10 C06.9 8070  3     2015-04-08 2016-11-10 C06.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 1741170… 1     67    1949-03-10 C07.9 8430  3     2014-06-10 2016-06-06 C07  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 1741170… 1     65    1950-07-07 C07.9 8562  3     2015-10-02 2016-03-14 C07  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 1741170… 2     84    1931-12-02 C09.9 8070  3     2016-05-16 2016-12-22 C09.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 1,460 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $POP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 38 × 4</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    year  sex   agegrp   rks</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 2016  1     0       <span style="text-decoration: underline;">5</span>053</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 2016  1     1      <span style="text-decoration: underline;">17</span>743</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 2016  1     5      <span style="text-decoration: underline;">25</span>541</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 2016  1     10     <span style="text-decoration: underline;">32</span>509</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 2016  1     15     <span style="text-decoration: underline;">30</span>530</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 2016  1     20     <span style="text-decoration: underline;">34</span>806</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 2016  1     25     <span style="text-decoration: underline;">36</span>846</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 2016  1     30     <span style="text-decoration: underline;">38</span>691</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 2016  1     35     <span style="text-decoration: underline;">40</span>056</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 2016  1     40     <span style="text-decoration: underline;">39</span>252</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 28 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "canreg" "list"  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "canregs" "list"   </span>
+<span class="r-in"><span><span class="fu">cr_select</span><span class="op">(</span><span class="va">canregs</span>, exclude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"410103"</span>, <span class="st">"410307"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`411721`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $regicode</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "411721"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $FBcases</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2,200 × 12</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    registr       sex   age   birthda    inciden    topo  morp  beha  grad  basi </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 174117211198… 2     72    1943-10-04 2016-04-11 C00.9 8070  3     9     7    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 184117211052… 1     91    1925-02-02 2016-09-13 C01.9 8070  3     9     7    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 184117001021… 1     74    1941-09-16 2016-04-14 C01.9 8070  3     9     7    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 194117211173… 1     61    1954-08-13 2016-06-15 C02.9 8070  3     9     7    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 174117211015… 2     8     2008-03-31 2016-05-05 C02.9 9591  3     9     7    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 164117211244… 1     60    1955-11-22 2016-07-04 C03.9 8070  3     9     7    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 184117211053… 1     80    1935-08-12 2016-04-03 C03.9 8070  3     9     7    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 204117211112… 1     71    1944-06-13 2016-03-02 C05.1 8070  3     9     7    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 174117211153… 1     65    1951-03-25 2016-12-28 C05.9 8010  3     3     7    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 174117211019… 1     63    1953-01-08 2016-05-10 C05.9 8070  3     9     7    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2,190 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: deathda &lt;date&gt;, icd10 &lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $SWcases</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1,470 × 10</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    registr  sex   age   birthda    topo  morp  beha  inciden    deathda    icd10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 1641172… 1     65    1951-05-28 C02.9 8052  3     2012-09-03 2016-07-13 C02.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 1741170… 1     75    1941-10-01 C02.9 8070  3     2014-04-28 2016-12-10 C02.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 1741170… 1     67    1949-11-04 C03.0 8070  3     2015-10-04 2016-12-15 C03.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 1741170… 1     68    1948-01-15 C04.9 8070  3     2015-09-11 2016-07-29 C04.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 1741170… 1     63    1953-04-08 C06.0 8050  3     2012-11-08 2016-11-09 C06.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 1741170… 1     67    1948-12-12 C06.9 8070  3     2015-05-06 2016-07-23 C06.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 1741170… 1     66    1950-10-10 C06.9 8070  3     2015-04-08 2016-11-10 C06.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 1741170… 1     67    1949-03-10 C07.9 8430  3     2014-06-10 2016-06-06 C07  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 1741170… 1     65    1950-07-07 C07.9 8562  3     2015-10-02 2016-03-14 C07  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 1741170… 2     84    1931-12-02 C09.9 8070  3     2016-05-16 2016-12-22 C09.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 1,460 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $POP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 38 × 4</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    year  sex   agegrp   rks</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 2016  1     0       <span style="text-decoration: underline;">5</span>053</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 2016  1     1      <span style="text-decoration: underline;">17</span>743</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 2016  1     5      <span style="text-decoration: underline;">25</span>541</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 2016  1     10     <span style="text-decoration: underline;">32</span>509</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 2016  1     15     <span style="text-decoration: underline;">30</span>530</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 2016  1     20     <span style="text-decoration: underline;">34</span>806</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 2016  1     25     <span style="text-decoration: underline;">36</span>846</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 2016  1     30     <span style="text-decoration: underline;">38</span>691</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 2016  1     35     <span style="text-decoration: underline;">40</span>056</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 2016  1     40     <span style="text-decoration: underline;">39</span>252</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 28 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "canreg" "list"  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "canregs" "list"   </span>
 <span class="r-in"><span><span class="co"># Select registries with population data for exactly three years</span></span></span>
-<span class="r-in"><span><span class="va">canregs_three_years</span> <span class="op">&lt;-</span> <span class="fu">cr_select</span><span class="op">(</span><span class="va">canregs</span>, <span class="va">pop_n_years</span> <span class="op">==</span> <span class="fl">3</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">canregs_three_years</span> <span class="op">&lt;-</span> <span class="fu">cr_select</span><span class="op">(</span><span class="va">canregs</span>, <span class="va">n_pop_years</span> <span class="op">==</span> <span class="fl">3</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># Require population to cover every specified year (extra years allowed)</span></span></span>
+<span class="r-in"><span><span class="fu">cr_select</span><span class="op">(</span><span class="va">canregs</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fl">2018</span><span class="op">:</span><span class="fl">2022</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">pop_years</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> named list()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "canregs" "list"   </span>
+<span class="r-in"><span><span class="co"># Require exactly these population year labels</span></span></span>
+<span class="r-in"><span><span class="fu">cr_select</span><span class="op">(</span><span class="va">canregs</span>, <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setequal</a></span><span class="op">(</span><span class="va">pop_years</span>, <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fl">2018</span><span class="op">:</span><span class="fl">2022</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> named list()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "canregs" "list"   </span>
 <span class="r-in"><span><span class="co"># Select registries whose population years are all within 2018--2022</span></span></span>
 <span class="r-in"><span><span class="va">canregs_period</span> <span class="op">&lt;-</span> <span class="fu">cr_select</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">canregs</span>,</span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">pop_years</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fl">2018</span><span class="op">:</span><span class="fl">2022</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># Select by position or list name</span></span></span>
+<span class="r-in"><span><span class="fu">cr_select</span><span class="op">(</span><span class="va">canregs</span>, subset <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`410103`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $regicode</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "410103"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $FBcases</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2,800 × 12</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    registr       sex   birthda    inciden    topo  morp  beha  grad  basi  icd10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 204101001090… 2     1956-03-02 2021-12-10 C42.4 9590  3     9     7     C85.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 204101001090… 2     1956-03-02 2021-12-10 C42.4 9590  3     9     7     C85.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 214110811221… 1     1962-06-01 2021-03-14 C34.1 8140  3     3     7     C34.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 214107811243… 2     1981-10-20 2021-02-25 C72.0 9391  3     2     7     C72.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 214107811454… 1     1955-04-05 2021-06-25 C24.0 8160  3     9     7     C24.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 214110021401… 2     1955-03-18 2021-05-01 C53.9 8001  3     9     7     C53.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 214110021600… 2     1948-04-23 2021-09-20 C24.0 8140  3     9     7     C24.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 214113001545… 2     1982-11-21 2021-07-13 C73.9 8010  3     2     7     C73  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 214113021523… 2     1970-02-06 2021-08-31 C20.9 8140  3     9     7     C20  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 224108211040… 1     1980-10-27 2021-12-24 C76.0 8001  3     3     7     C76.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2,790 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: autoicd10 &lt;chr&gt;, deathda &lt;date&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $SWcases</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1,087 × 12</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    registr       sex   birthda    inciden    topo  morp  beha  grad  basi  icd10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 174101001228… 2     1934-09-22 2015-11-02 C25.9 8010  3     9     7     C25.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 164101031262… 1     1955-04-20 2013-12-04 C18.9 8010  3     9     7     C18.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 164101031431… 1     1935-10-06 2016-05-26 C77.9 9591  3     9     7     C85.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 174101031633… 1     1951-01-11 2016-03-15 C77.9 9591  3     9     7     C83  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 174101031632… 1     1935-09-02 2016-11-04 C34.9 8000  3     9     4     C34.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 184101021139… 2     1952-09-30 2015-01-04 C15.4 8010  3     9     7     C15.4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 184101041076… 2     1930-09-12 2016-02-26 C22.0 8170  3     9     7     C22.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 194100001181… 1     1932-07-26 2014-06-24 C22.0 8170  3     9     7     C22.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 194100001181… 1     1933-10-17 2013-08-10 C34.9 8000  3     9     1     C34.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 204101031808… 2     1969-06-13 2016-01-15 C50.9 8500  3     2     7     C50.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 1,077 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: autoicd10 &lt;chr&gt;, deathda &lt;date&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $POP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 38 × 4</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    year  sex   agegrp   rks</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 2021  1     0       <span style="text-decoration: underline;">3</span>575</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 2021  1     1      <span style="text-decoration: underline;">19</span>832</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 2021  1     5      <span style="text-decoration: underline;">28</span>744</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 2021  1     10     <span style="text-decoration: underline;">21</span>277</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 2021  1     15     <span style="text-decoration: underline;">16</span>109</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 2021  1     20     <span style="text-decoration: underline;">15</span>393</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 2021  1     25     <span style="text-decoration: underline;">18</span>171</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 2021  1     30     <span style="text-decoration: underline;">28</span>362</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 2021  1     35     <span style="text-decoration: underline;">24</span>401</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 2021  1     40     <span style="text-decoration: underline;">22</span>083</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 28 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "canreg" "list"  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`410307`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $regicode</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "410307"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $FBcases</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1,480 × 12</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    registr       sex   birthda    inciden    topo  morp  beha  grad  basi  icd10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 194103071333… 2     1959-11-09 2021-10-19 C73.9 8050  3     1     7     C73.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 214103031448… 1     1967-12-12 2021-05-11 C25.9 8140  3     3     7     C25.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 214103031448… 2     1951-04-07 2021-06-13 C56.9 8441  3     3     7     C56.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 214103031531… 1     1934-02-01 2021-09-17 C15.9 8070  3     3     7     C15.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 214103031513… 2     1964-09-02 2021-08-16 C53.9 8070  3     3     7     C53.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 214103031530… 2     1945-11-29 2021-07-28 C77.9 9591  3     7     5     C85.7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 214103031534… 2     1978-08-15 2021-08-23 C50.8 8502  3     2     7     C50.8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 214103031448… 1     1997-07-03 2021-07-27 C73.9 8260  3     3     7     C73.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 214103031448… 2     1959-11-03 2021-06-05 C20.9 8140  3     3     7     C20.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 214103041402… 1     1949-11-10 2021-06-28 C15.9 8140  3     1     7     C15.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 1,470 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: autoicd10 &lt;chr&gt;, deathda &lt;date&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $SWcases</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 718 × 12</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    registr       sex   birthda    inciden    topo  morp  beha  grad  basi  icd10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 164103071130… 1     1956-01-01 2015-01-03 C34.9 8000  3     9     2     C34.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 164103051139… 1     1937-07-15 2009-04-05 C15.9 8001  3     3     7     C15.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 164103051380… 1     1972-10-17 2016-08-13 C22.0 8010  3     3     7     C22.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 174103811609… 1     1949-11-24 2017-12-02 C34.9 8070  3     9     7     C34.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 164103071119… 1     1930-02-02 2016-03-01 C06.9 8000  3     9     2     C06.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 164103071130… 2     1942-02-03 2015-06-20 C15.9 8000  3     9     2     C15.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 184103031120… 1     1941-11-12 2018-02-03 C18.9 8140  3     3     7     C18.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 164103001317… 1     1959-09-16 2016-09-27 C22.0 8170  3     9     4     C22.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 184103031120… 1     1940-06-01 2018-01-19 C25.9 8140  3     3     7     C25.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 184103031097… 2     1938-12-25 2017-11-29 C15.9 8140  3     3     7     C15.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 708 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: autoicd10 &lt;chr&gt;, deathda &lt;date&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $POP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 38 × 4</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    year  sex   agegrp   rks</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 2021  1     0       <span style="text-decoration: underline;">2</span>040</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 2021  1     1      <span style="text-decoration: underline;">16</span>184</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 2021  1     5      <span style="text-decoration: underline;">17</span>569</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 2021  1     10     <span style="text-decoration: underline;">18</span>286</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 2021  1     15     <span style="text-decoration: underline;">14</span>254</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 2021  1     20     <span style="text-decoration: underline;">10</span>963</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 2021  1     25     <span style="text-decoration: underline;">11</span>106</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 2021  1     30     <span style="text-decoration: underline;">20</span>840</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 2021  1     35     <span style="text-decoration: underline;">21</span>487</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 2021  1     40     <span style="text-decoration: underline;">16</span>946</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 28 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "canreg" "list"  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "canregs" "list"   </span>
+<span class="r-in"><span><span class="co"># Population bounds include the endpoints of pooled period labels</span></span></span>
+<span class="r-in"><span><span class="fu">cr_select</span><span class="op">(</span><span class="va">canregs</span>, <span class="va">pop_year_range</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&gt;=</span> <span class="fl">2018</span>, <span class="va">pop_year_range</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">&lt;=</span> <span class="fl">2022</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`410103`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $regicode</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "410103"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $FBcases</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2,800 × 12</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    registr       sex   birthda    inciden    topo  morp  beha  grad  basi  icd10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 204101001090… 2     1956-03-02 2021-12-10 C42.4 9590  3     9     7     C85.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 204101001090… 2     1956-03-02 2021-12-10 C42.4 9590  3     9     7     C85.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 214110811221… 1     1962-06-01 2021-03-14 C34.1 8140  3     3     7     C34.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 214107811243… 2     1981-10-20 2021-02-25 C72.0 9391  3     2     7     C72.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 214107811454… 1     1955-04-05 2021-06-25 C24.0 8160  3     9     7     C24.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 214110021401… 2     1955-03-18 2021-05-01 C53.9 8001  3     9     7     C53.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 214110021600… 2     1948-04-23 2021-09-20 C24.0 8140  3     9     7     C24.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 214113001545… 2     1982-11-21 2021-07-13 C73.9 8010  3     2     7     C73  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 214113021523… 2     1970-02-06 2021-08-31 C20.9 8140  3     9     7     C20  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 224108211040… 1     1980-10-27 2021-12-24 C76.0 8001  3     3     7     C76.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2,790 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: autoicd10 &lt;chr&gt;, deathda &lt;date&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $SWcases</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1,087 × 12</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    registr       sex   birthda    inciden    topo  morp  beha  grad  basi  icd10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 174101001228… 2     1934-09-22 2015-11-02 C25.9 8010  3     9     7     C25.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 164101031262… 1     1955-04-20 2013-12-04 C18.9 8010  3     9     7     C18.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 164101031431… 1     1935-10-06 2016-05-26 C77.9 9591  3     9     7     C85.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 174101031633… 1     1951-01-11 2016-03-15 C77.9 9591  3     9     7     C83  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 174101031632… 1     1935-09-02 2016-11-04 C34.9 8000  3     9     4     C34.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 184101021139… 2     1952-09-30 2015-01-04 C15.4 8010  3     9     7     C15.4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 184101041076… 2     1930-09-12 2016-02-26 C22.0 8170  3     9     7     C22.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 194100001181… 1     1932-07-26 2014-06-24 C22.0 8170  3     9     7     C22.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 194100001181… 1     1933-10-17 2013-08-10 C34.9 8000  3     9     1     C34.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 204101031808… 2     1969-06-13 2016-01-15 C50.9 8500  3     2     7     C50.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 1,077 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: autoicd10 &lt;chr&gt;, deathda &lt;date&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $POP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 38 × 4</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    year  sex   agegrp   rks</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 2021  1     0       <span style="text-decoration: underline;">3</span>575</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 2021  1     1      <span style="text-decoration: underline;">19</span>832</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 2021  1     5      <span style="text-decoration: underline;">28</span>744</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 2021  1     10     <span style="text-decoration: underline;">21</span>277</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 2021  1     15     <span style="text-decoration: underline;">16</span>109</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 2021  1     20     <span style="text-decoration: underline;">15</span>393</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 2021  1     25     <span style="text-decoration: underline;">18</span>171</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 2021  1     30     <span style="text-decoration: underline;">28</span>362</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 2021  1     35     <span style="text-decoration: underline;">24</span>401</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 2021  1     40     <span style="text-decoration: underline;">22</span>083</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 28 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "canreg" "list"  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $`410307`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $regicode</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "410307"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $FBcases</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1,480 × 12</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    registr       sex   birthda    inciden    topo  morp  beha  grad  basi  icd10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 194103071333… 2     1959-11-09 2021-10-19 C73.9 8050  3     1     7     C73.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 214103031448… 1     1967-12-12 2021-05-11 C25.9 8140  3     3     7     C25.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 214103031448… 2     1951-04-07 2021-06-13 C56.9 8441  3     3     7     C56.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 214103031531… 1     1934-02-01 2021-09-17 C15.9 8070  3     3     7     C15.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 214103031513… 2     1964-09-02 2021-08-16 C53.9 8070  3     3     7     C53.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 214103031530… 2     1945-11-29 2021-07-28 C77.9 9591  3     7     5     C85.7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 214103031534… 2     1978-08-15 2021-08-23 C50.8 8502  3     2     7     C50.8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 214103031448… 1     1997-07-03 2021-07-27 C73.9 8260  3     3     7     C73.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 214103031448… 2     1959-11-03 2021-06-05 C20.9 8140  3     3     7     C20.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 214103041402… 1     1949-11-10 2021-06-28 C15.9 8140  3     1     7     C15.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 1,470 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: autoicd10 &lt;chr&gt;, deathda &lt;date&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $SWcases</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 718 × 12</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    registr       sex   birthda    inciden    topo  morp  beha  grad  basi  icd10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 164103071130… 1     1956-01-01 2015-01-03 C34.9 8000  3     9     2     C34.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 164103051139… 1     1937-07-15 2009-04-05 C15.9 8001  3     3     7     C15.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 164103051380… 1     1972-10-17 2016-08-13 C22.0 8010  3     3     7     C22.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 174103811609… 1     1949-11-24 2017-12-02 C34.9 8070  3     9     7     C34.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 164103071119… 1     1930-02-02 2016-03-01 C06.9 8000  3     9     2     C06.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 164103071130… 2     1942-02-03 2015-06-20 C15.9 8000  3     9     2     C15.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 184103031120… 1     1941-11-12 2018-02-03 C18.9 8140  3     3     7     C18.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 164103001317… 1     1959-09-16 2016-09-27 C22.0 8170  3     9     4     C22.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 184103031120… 1     1940-06-01 2018-01-19 C25.9 8140  3     3     7     C25.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 184103031097… 2     1938-12-25 2017-11-29 C15.9 8140  3     3     7     C15.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 708 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: autoicd10 &lt;chr&gt;, deathda &lt;date&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $POP</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 38 × 4</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    year  sex   agegrp   rks</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 2021  1     0       <span style="text-decoration: underline;">2</span>040</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 2021  1     1      <span style="text-decoration: underline;">16</span>184</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 2021  1     5      <span style="text-decoration: underline;">17</span>569</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 2021  1     10     <span style="text-decoration: underline;">18</span>286</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 2021  1     15     <span style="text-decoration: underline;">14</span>254</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 2021  1     20     <span style="text-decoration: underline;">10</span>963</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 2021  1     25     <span style="text-decoration: underline;">11</span>106</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 2021  1     30     <span style="text-decoration: underline;">20</span>840</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 2021  1     35     <span style="text-decoration: underline;">21</span>487</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 2021  1     40     <span style="text-decoration: underline;">16</span>946</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 28 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "canreg" "list"  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "canregs" "list"   </span>
+<span class="r-in"><span><span class="co"># Recalculate pooled metrics using only the specified years</span></span></span>
+<span class="r-in"><span><span class="fu">cr_select</span><span class="op">(</span><span class="va">canregs</span>, <span class="va">mi</span> <span class="op">&gt;</span> <span class="fl">0.5</span>, years <span class="op">=</span> <span class="fl">2020</span><span class="op">:</span><span class="fl">2021</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> named list()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "canregs" "list"   </span>
+<span class="r-in"><span><span class="co"># Require all specified years to satisfy both annual conditions</span></span></span>
+<span class="r-in"><span><span class="fu">cr_select</span><span class="op">(</span><span class="va">canregs</span>, <span class="va">inci</span> <span class="op">&gt;</span> <span class="fl">250</span>, <span class="va">mort</span> <span class="op">&lt;</span> <span class="fl">200</span>,</span></span>
+<span class="r-in"><span>  years <span class="op">=</span> <span class="fl">2020</span><span class="op">:</span><span class="fl">2021</span>, by_year <span class="op">=</span> <span class="cn">TRUE</span>, year_rule <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> named list()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "canregs" "list"   </span>
+<span class="r-in"><span><span class="co"># Keep a registry if at least one year satisfies all conditions</span></span></span>
+<span class="r-in"><span><span class="fu">cr_select</span><span class="op">(</span><span class="va">canregs</span>, <span class="va">mi</span> <span class="op">&gt;</span> <span class="fl">0.5</span>, <span class="va">mv</span> <span class="op">&gt;</span> <span class="fl">70</span>,</span></span>
+<span class="r-in"><span>  years <span class="op">=</span> <span class="fl">2020</span><span class="op">:</span><span class="fl">2021</span>, by_year <span class="op">=</span> <span class="cn">TRUE</span>, year_rule <span class="op">=</span> <span class="st">"any"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> named list()</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "canregs" "list"   </span>
 <span class="r-in"><span><span class="co"># The original population data can also be used directly</span></span></span>
 <span class="r-in"><span><span class="va">canregs_three_years</span> <span class="op">&lt;-</span> <span class="fu">cr_select</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">canregs</span>,</span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">POP</span><span class="op">$</span><span class="va">year</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fl">3</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">pop</span><span class="op">$</span><span class="va">year</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fl">3</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Select elements from obejct with class of `fbswicds`</span></span></span>
