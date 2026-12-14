@@ -80,13 +80,13 @@
 - [`create_quality()`](https://gigu003.github.io/canregtools/reference/create_quality.md)
   now respects `decimal` when processing registry lists.
 
+- [`create_asr()`](https://gigu003.github.io/canregtools/reference/create_asr.md)
+  now includes ages 70-74 in the 0-74 cumulative incidence and mortality
+  rates (`cumur`). Previously the calculation stopped at age 69.
+
 - [`cumrate()`](https://gigu003.github.io/canregtools/reference/cumrate.md)
   now excludes ages at or above `eage`, supports partial intervals, and
-  validates the requested age range. Cumulative rates (including those
-  in
-  [`create_asr()`](https://gigu003.github.io/canregtools/reference/create_asr.md))
-  may decrease compared with earlier versions, which included an extra
-  age group.
+  validates the requested age range.
 
 - [`cr_filter()`](https://gigu003.github.io/canregtools/reference/cr_filter.md)
   now interprets `year` as integers in direct numeric comparisons and
