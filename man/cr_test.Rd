@@ -17,15 +17,17 @@ cr_test(
 \arguments{
 \item{x}{An object with class \code{quality} or \code{qualities}, typically returned
 by \code{\link[=create_quality]{create_quality()}}, or an object with class \code{asr}/\code{asrs} returned by
-\code{\link[=create_asr]{create_asr()}}.}
+\code{\link[=create_asr]{create_asr()}}, or a named list containing separate \code{inci} and \code{mort}
+ASR objects.}
 
 \item{test}{The test to run. \code{"all"} runs M:I and MV\% for quality data, or
-incidence and mortality rate tests for ASR data. \code{"mi"} and \code{"mv"} select
+the recorded event for ASR data. \code{"mi"} and \code{"mv"} select
 quality tests; \code{"inci"} and \code{"mort"} select CI5-style rate tests.}
 
 \item{reference}{An optional external reference table passed to
-the selected comparison. For \code{mi} and \code{mv}, it must contain the required
-counts; for \code{inci} and \code{mort}, it must contain the selected rate and
+the selected comparison. A named list of \code{inci} and \code{mort} reference
+tables can accompany separate event inputs. For \code{mi} and \code{mv}, it must
+contain the required counts; for \code{inci} and \code{mort}, it must contain the selected rate and
 variance columns. CI5-XII incidence data alone do not contain death counts
 or MV counts and cannot be used directly for the first two tests.}
 
@@ -50,7 +52,9 @@ A tibble containing the selected result for a single test. With
 \code{cr_test()} provides one entry point for the registry-level statistical
 tests implemented by \code{\link[=compare_mi]{compare_mi()}}, \code{\link[=compare_mv]{compare_mv()}}, and \code{\link[=compare_rate]{compare_rate()}}.
 For quality data, the default runs the M:I and MV\% tests. For an \code{asr}
-object, the default runs incidence and mortality rate tests.
+object, the default tests the event stored by \code{\link[=create_asr]{create_asr()}}. Legacy ASR
+objects without event metadata require an explicit \code{test}. Supply
+\code{list(inci = incidence_asr, mort = mortality_asr)} to test both events.
 }
 \examples{
 quality_data <- structure(

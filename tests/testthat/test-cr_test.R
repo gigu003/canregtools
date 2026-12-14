@@ -77,8 +77,11 @@ test_that("cr_test dispatches incidence and mortality rate tests", {
     "mort"
   )
 
+  error <- tryCatch(cr_test(target, reference = reference), error = identity)
+  expect_match(conditionMessage(error), "ASR event is unknown", fixed = TRUE)
+  attr(target, "event") <- "fbs"
   all_tests <- cr_test(target, reference = reference)
-  expect_named(all_tests, c("inci", "mort"))
+  expect_named(all_tests, "inci")
 })
 
 test_that("cr_test forwards the legacy variance scale", {

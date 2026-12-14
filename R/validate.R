@@ -5,6 +5,13 @@
 #' in which each row describes one issue and, where possible, identifies the
 #' source row and variable.
 #'
+#' Use [check_canregs()] for registry completeness checks with original values
+#' and population stratum details. Case-variable relationships remain within
+#' the scope of `validate_cases()` and `validate_canreg()`. `validate_canreg()`
+#' remains available with its existing output columns. Population rules,
+#' including missing optional `death` warnings and complete age schedules,
+#' are shared by both entry points and `validate_population()`.
+#'
 #' `validate_cases()` validates an incidence or mortality data frame.
 #' `validate_population()` validates a population data frame.
 #' `validate_canreg()` validates a `canreg` object or every registry in a
@@ -260,7 +267,7 @@ validate_population <- function(x) {
     )
   }
 
-  keys <- c("year", "sex", "agegrp")
+  keys <- c(intersect("regicode", names(x)), "year", "sex", "agegrp")
   if (all(keys %in% names(x))) {
     duplicate <- duplicated(x[keys]) | duplicated(x[keys], fromLast = TRUE)
     complete <- stats::complete.cases(x[keys])
@@ -277,39 +284,14 @@ validate_population <- function(x) {
     )
   }
 
-  issues
+  validation_bind(issues, validation_population_details(x))
 }
 
 #' @rdname validate_cases
 #' @aliases validate_canreg
 #' @export
 validate_canreg <- function(x) {
-  if (inherits(x, "canregs")) {
-    if (length(x) == 0) {
-      return(validation_issue(
-        component = "canregs",
-        variable = NA_character_,
-        severity = "error",
-        rule = "nonempty",
-        message = "A canregs object must contain at least one registry."
-      ))
-    }
-    registry_names <- names(x)
-    if (is.null(registry_names)) {
-      registry_names <- as.character(seq_along(x))
-    } else {
-      missing_name <- is.na(registry_names) | registry_names == ""
-      registry_names[missing_name] <- as.character(which(missing_name))
-    }
-    results <- lapply(seq_along(x), function(i) {
-      result <- validate_canreg_single(x[[i]])
-      result[["registry"]] <- rep(registry_names[[i]], nrow(result))
-      new_canreg_validation(result)
-    })
-    return(validation_bind(results))
-  }
-
-  validate_canreg_single(x)
+  collect_canreg_issues(x)
 }
 
 #' @rdname validate_cases
@@ -346,7 +328,8 @@ validate_fbswicd <- function(x) {
 
 #' Test whether a validation result contains no errors
 #'
-#' @param x A `canreg` or `canregs` object, or a `canreg_validation` result.
+#' @param x A `canreg` or `canregs` object, a `canreg_check` list returned by
+#'   [check_canregs()], or a `canreg_validation` result.
 #'
 #' @return A single logical value. Warnings do not make a result invalid.
 #' @export
@@ -355,6 +338,9 @@ validate_fbswicd <- function(x) {
 #' data("canregs")
 #' is_valid_canreg(canregs[[1]])
 is_valid_canreg <- function(x) {
+  if (inherits(x, "canreg_check")) {
+    x <- x$issues
+  }
   if (!inherits(x, "canreg_validation")) {
     x <- validate_canreg(x)
   }
@@ -366,15 +352,38 @@ print.canreg_validation <- function(x, ..., n = 10) {
   errors <- sum(x[["severity"]] == "error")
   warnings <- sum(x[["severity"]] == "warning")
   cat("Cancer registry validation\n")
-  cat(paste0("- Errors: ", errors, "\n"))
-  cat(paste0("- Warnings: ", warnings, "\n"))
+  compact <- "n_issues" %in% names(x)
+  cat(paste0(if (compact) "- Error groups: " else "- Errors: ", errors, "\n"))
+  cat(paste0(
+    if (compact) "- Warning groups: " else "- Warnings: ",
+    warnings,
+    "\n"
+  ))
   if (nrow(x) == 0) {
     cat("No issues detected.\n")
   } else {
     shown <- utils::head(as.data.frame(x), n)
+    if ("n_issues" %in% names(shown)) {
+      shown <- shown[intersect(
+        c(
+          "regicode",
+          "year",
+          "component",
+          "variable",
+          "severity",
+          "n_issues",
+          "message"
+        ),
+        names(shown)
+      )]
+    }
     print(shown, row.names = FALSE)
     if (nrow(x) > n) {
-      cat("... and", nrow(x) - n, "more issue(s).\n")
+      cat(
+        "... and",
+        nrow(x) - n,
+        if (compact) "more issue group(s).\n" else "more issue(s).\n"
+      )
     }
   }
   invisible(x)
@@ -390,7 +399,7 @@ summary.canreg_validation <- function(object, ...) {
   )
 }
 
-validate_canreg_single <- function(x) {
+validate_canreg_single <- function(x, type = "all") {
   if (!inherits(x, "canreg") || !is.list(x)) {
     return(validation_issue(
       component = "canreg",
@@ -435,20 +444,49 @@ validate_canreg_single <- function(x) {
   if ("FBcases" %in% names(x)) {
     issues <- validation_bind(
       issues,
-      validate_cases(x[["FBcases"]], type = "incidence")
+      if (type == "completeness" && is.data.frame(x[["FBcases"]])) {
+        validation_required_columns(
+          x[["FBcases"]],
+          c("sex", "birthda", "inciden", "basi", "icd10", "morp", "topo"),
+          "FBcases"
+        )
+      } else {
+        validate_cases(x[["FBcases"]], type = "incidence")
+      }
     )
   }
   if ("SWcases" %in% names(x)) {
     issues <- validation_bind(
       issues,
-      validate_cases(x[["SWcases"]], type = "mortality")
+      if (type == "completeness" && is.data.frame(x[["SWcases"]])) {
+        validation_required_columns(
+          x[["SWcases"]],
+          c("sex", "birthda", "deathda", "icd10"),
+          "SWcases"
+        )
+      } else {
+        validate_cases(x[["SWcases"]], type = "mortality")
+      }
     )
   }
-  if ("POP" %in% names(x)) {
+  if (type != "records" && "POP" %in% names(x)) {
     issues <- validation_bind(issues, validate_population(x[["POP"]]))
   }
 
   if ("regicode" %in% names(x) && length(x[["regicode"]]) == 1) {
+    for (component in intersect(
+      names(x),
+      c("FBcases", "SWcases", "SFcases", "POP")
+    )) {
+      issues <- validation_bind(
+        issues,
+        validation_component_regicode(
+          x[[component]],
+          component,
+          union(as.character(x$regicode), x$source_regicodes)
+        )
+      )
+    }
     issues[["registry"]] <- rep(as.character(x[["regicode"]]), nrow(issues))
     issues <- new_canreg_validation(issues)
   }
@@ -551,7 +589,11 @@ validate_fbswicd_single <- function(x) {
     )) {
       issues <- validation_bind(
         issues,
-        validation_component_regicode(x[[component]], component, regicode)
+        validation_component_regicode(
+          x[[component]],
+          component,
+          union(union(regicode, x$source_regicodes), x$group_regicodes)
+        )
       )
     }
     issues[["registry"]] <- rep(regicode, nrow(issues))
@@ -624,7 +666,7 @@ validate_fbswicd_summary <- function(x) {
     )
   )
 
-  keys <- c("year", "sex", "cancer", "agegrp")
+  keys <- c(intersect("regicode", names(x)), "year", "sex", "cancer", "agegrp")
   if (all(keys %in% names(x))) {
     duplicate <- duplicated(x[keys]) | duplicated(x[keys], fromLast = TRUE)
     complete <- stats::complete.cases(x[keys])
@@ -703,7 +745,7 @@ validate_fbswicd_population <- function(x) {
     )
   )
 
-  keys <- c("year", "sex", "agegrp")
+  keys <- c(intersect("regicode", names(x)), "year", "sex", "agegrp")
   if (all(keys %in% names(x))) {
     duplicate <- duplicated(x[keys]) | duplicated(x[keys], fromLast = TRUE)
     complete <- stats::complete.cases(x[keys])
@@ -723,7 +765,12 @@ validate_fbswicd_population <- function(x) {
 }
 
 validate_fbswicd_population_coverage <- function(summary, population) {
-  keys <- c("year", "sex", "agegrp")
+  keys <- c(
+    intersect("regicode", intersect(names(summary), names(population))),
+    "year",
+    "sex",
+    "agegrp"
+  )
   if (!all(keys %in% names(summary)) || !all(keys %in% names(population))) {
     return(validation_empty())
   }
@@ -793,7 +840,12 @@ validate_fbswicd_sitemorp <- function(x, summary) {
     )
   }
 
-  keys <- c("year", "sex", "cancer")
+  keys <- c(
+    intersect("regicode", intersect(names(x), names(summary))),
+    "year",
+    "sex",
+    "cancer"
+  )
   if (
     is.data.frame(summary) &&
       all(keys %in% names(x)) &&
@@ -867,14 +919,18 @@ validation_component_regicode <- function(x, component, regicode) {
     return(validation_empty())
   }
   value <- as.character(x[["regicode"]])
-  invalid <- which(!validation_missing(value) & value != regicode)
+  invalid <- which(!validation_missing(value) & !value %in% regicode)
   validation_issue_rows(
     invalid,
     component,
     "regicode",
     "error",
     "registry_identifier",
-    paste0("`", component, "$regicode` must match the top-level `regicode`.")
+    paste0(
+      "`",
+      component,
+      "$regicode` must belong to the object regicode or source_regicodes."
+    )
   )
 }
 
@@ -1011,7 +1067,11 @@ validation_parse_date <- function(x) {
   if (inherits(x, c("POSIXct", "POSIXlt"))) {
     return(as.Date(x))
   }
-  suppressWarnings(as.Date(as.character(x)))
+  labels <- as.character(x)
+  dates <- as.Date(labels, format = "%Y-%m-%d")
+  missing <- is.na(dates)
+  dates[missing] <- as.Date(labels[missing], format = "%Y/%m/%d")
+  dates
 }
 
 validation_code_format <- function(x, pattern, component, variable, message) {
@@ -1025,4 +1085,77 @@ validation_code_format <- function(x, pattern, component, variable, message) {
     "code_format",
     message
   )
+}
+
+validation_population_details <- function(pop) {
+  issues <- validation_empty()
+  if (is.data.frame(pop)) {
+    if ("death" %in% names(pop)) {
+      issues <- validation_bind(
+        issues,
+        validation_issue_rows(
+          which(is.nan(pop$death)),
+          "POP",
+          "death",
+          "error",
+          "nonnegative",
+          "`death` must contain finite, non-negative numeric values."
+        )
+      )
+      issues <- validation_bind(
+        issues,
+        validation_issue_rows(
+          which(validation_missing(pop$death) & !is.nan(pop$death)),
+          "POP",
+          "death",
+          "warning",
+          "missing_value",
+          "Optional `death` count is missing; retained as NA."
+        )
+      )
+    }
+    if (all(c("year", "sex", "agegrp") %in% names(pop))) {
+      groups <- split(
+        seq_len(nrow(pop)),
+        interaction(
+          if ("regicode" %in% names(pop)) {
+            as.character(pop$regicode)
+          } else {
+            rep("", nrow(pop))
+          },
+          as.character(pop$year),
+          suppressWarnings(tidy_sex(pop$sex)),
+          drop = TRUE
+        )
+      )
+      for (rows in groups) {
+        ages <- suppressWarnings(as.numeric(as.character(pop$agegrp[rows])))
+        standard <- list(seq(0, 85, 5), c(0, 1, seq(5, 85, 5)))
+        complete <- !anyNA(ages) &&
+          !anyDuplicated(ages) &&
+          any(vapply(
+            standard,
+            function(b) identical(sort(ages), b),
+            logical(1)
+          ))
+        if (!complete) {
+          issues <- validation_bind(
+            issues,
+            validation_issue_rows(
+              rows[1],
+              "POP",
+              "agegrp",
+              "error",
+              "age_schedule",
+              paste(
+                "Year/sex stratum requires a complete, unique standard",
+                "18- or 19-group age schedule."
+              )
+            )
+          )
+        }
+      }
+    }
+  }
+  issues
 }

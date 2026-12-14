@@ -51,6 +51,6 @@
     Code
       cr_clean(canregs[[1]]$POP, age_breaks = c(0, 90))
     Condition
-      Error in `cr_clean.POP()`:
+      Error in `clean_population()`:
       ! Population target breaks must start at 0 and cannot split 85+.
 

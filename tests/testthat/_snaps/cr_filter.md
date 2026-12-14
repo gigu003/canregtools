@@ -25,3 +25,43 @@
       Caused by warning:
       ! Numeric year comparison: period or invalid year labels treated as NA: 2012-2016
 
+# invalid population filtering removes whole years before ASR
+
+    Code
+      cr_filter(x, drop_invalid_pop = NA)
+    Condition
+      Error:
+      ! `drop_invalid_pop` must be TRUE or FALSE.
+
+# explicit years support registry-specific maps and preserve originals
+
+    Code
+      cr_filter(x, years = list(2020))
+    Condition
+      Error:
+      ! A `years` list must have unique non-empty registry-code names.
+
+---
+
+    Code
+      cr_filter(x, years = list(a = 2020, a = 2021))
+    Condition
+      Error:
+      ! A `years` list must have unique non-empty registry-code names.
+
+---
+
+    Code
+      cr_filter(x, years = NA)
+    Condition
+      Error:
+      ! `years` entries must be vectors of four-digit calendar years without missing values.
+
+---
+
+    Code
+      cr_filter(x, years = "2020-2021")
+    Condition
+      Error:
+      ! `years` entries must be vectors of four-digit calendar years without missing values.
+

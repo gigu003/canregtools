@@ -18,6 +18,11 @@
 #' @param decimal The number of decimal places to include in the resulting
 #'   quality indicator values. Defaults to 2.
 #' @param collapse Logical value whether output result as quality or qualites.
+#' @param drop_missing_pop Logical. If `TRUE`, exclude years absent from the
+#'   population table before grouping. The default `FALSE` retains counts.
+#'   Incomplete population makes incidence, mortality and population totals
+#'   `NA`; count-based quality proportions remain available.
+#'   The same coverage rules are used by [create_asr()] and [create_age_rate()].
 #'
 #' @return A data frame (if applied to a single registry
 #'   object, 'canreg' or 'fbswicd') or a list of data frames (if applied to a
@@ -42,7 +47,14 @@
 #' qua2 <- create_quality(fbsws, year, sex, cancer)
 #' head(qua2)
 #'
-create_quality <- function(x, ..., decimal = 2, collapse = TRUE) {
+create_quality <- function(
+  x,
+  ...,
+  decimal = 2,
+  collapse = TRUE,
+  drop_missing_pop = FALSE
+) {
+  check_drop_missing_pop(drop_missing_pop)
   UseMethod("create_quality", x)
 }
 
@@ -55,9 +67,18 @@ create_quality <- function(x, ..., decimal = 2, collapse = TRUE) {
 #' qua <- create_quality(data, year, sex, cancer, cancer_type = "big")
 #' head(qua)
 #'
-create_quality.canreg <- function(x, ..., cancer_type = "big") {
-  count_canreg(x, cancer_type = cancer_type) |>
-    create_quality(...)
+create_quality.canreg <- function(
+  x,
+  ...,
+  cancer_type = "big",
+  drop_missing_pop = FALSE
+) {
+  count_canreg(
+    x,
+    cancer_type = cancer_type,
+    drop_missing_pop = drop_missing_pop
+  ) |>
+    create_quality(..., drop_missing_pop = drop_missing_pop)
 }
 
 #' @method create_quality canregs
@@ -72,10 +93,19 @@ create_quality.canregs <- function(
   x,
   ...,
   cancer_type = "big",
-  collapse = TRUE
+  collapse = TRUE,
+  drop_missing_pop = FALSE
 ) {
-  count_canreg(x, cancer_type = cancer_type) |>
-    create_quality(..., collapse = collapse)
+  count_canreg(
+    x,
+    cancer_type = cancer_type,
+    drop_missing_pop = drop_missing_pop
+  ) |>
+    create_quality(
+      ...,
+      collapse = collapse,
+      drop_missing_pop = drop_missing_pop
+    )
 }
 
 #' @method create_quality fbswicds
@@ -87,14 +117,21 @@ create_quality.canregs <- function(
 #' qua <- create_quality(fbsws, year, sex, cancer)
 #' head(qua)
 #'
-create_quality.fbswicds <- function(x, ..., decimal = 2, collapse = TRUE) {
-  res <- purrr::map(
+create_quality.fbswicds <- function(
+  x,
+  ...,
+  decimal = 2,
+  collapse = TRUE,
+  drop_missing_pop = FALSE
+) {
+  res <- collect_population_warnings(purrr::map(
     x,
     create_quality.fbswicd,
     ...,
     decimal = decimal,
+    drop_missing_pop = drop_missing_pop,
     .progress = "Calculating quality indicies #"
-  )
+  ))
   class(res) <- c("qualities", "list")
   if (collapse) {
     return(cr_merge(res))
@@ -112,7 +149,18 @@ create_quality.fbswicds <- function(x, ..., decimal = 2, collapse = TRUE) {
 #' qua <- create_quality(fbsw, year, sex, cancer)
 #' head(qua)
 #'
-create_quality.fbswicd <- function(x, ..., decimal = 2) {
+create_quality.fbswicd <- function(
+  x,
+  ...,
+  decimal = 2,
+  drop_missing_pop = FALSE
+) {
+  x <- filter_population_years(
+    x,
+    c("fbswicd", "sitemorp", "exclude"),
+    "pop",
+    drop_missing_pop
+  )
   sex <- rlang::sym("sex")
   stats <- c("fbs", "sws", "mv", "dco", "ub", "sub", "mvs")
   missing_stats <- setdiff(stats, names(x$fbswicd))
@@ -131,8 +179,7 @@ create_quality.fbswicd <- function(x, ..., decimal = 2) {
   if ("mult" %in% names(x$fbswicd)) {
     stats <- c(stats, "mult")
   }
-  s_vars1 <- rlang::syms(stats)
-  s_vars2 <- s_vars1[3:length(s_vars1)]
+  s_vars2 <- rlang::syms(setdiff(stats, c("fbs", "sws")))
   fbs <- rlang::sym("fbs")
   sws <- rlang::sym("sws")
   inci <- rlang::sym("inci")
@@ -148,19 +195,14 @@ create_quality.fbswicd <- function(x, ..., decimal = 2) {
   }
   gvars2 <- dplyr::setdiff(gvars, "cancer")
 
-  # 预处理统计数据和人口数据
-  pop_modi <- pre_deal_pop(x, ...)
-  data <- pre_deal_fbswicd(x, ..., .arrange = FALSE)
-
-  output <- data |>
-    group_by(!!!rlang::syms(gvars), !!rlang::sym("agegrp")) |>
-    reframe(across(c(!!!s_vars1), ~ sum(.x))) |>
-    left_join(pop_modi, by = c(gvars2, "agegrp")) |>
+  prepared <- prepare_summary_data(x, gvars, stats)
+  pop_modi <- prepared$population
+  output <- prepared$data |>
     group_by(!!!rlang::syms(gvars)) |>
     reframe(
       !!inci := prop(!!fbs, !!popu, mp = 100000, decimal = decimal),
       !!mort := prop(!!sws, !!popu, mp = 100000, decimal = decimal),
-      !!popu := sum(!!popu),
+      !!popu := sum_population(!!popu),
       across(c(!!fbs, !!sws), ~ sum(.x)),
       across(
         c(!!sws),
@@ -180,13 +222,20 @@ create_quality.fbswicd <- function(x, ..., decimal = 2) {
     death <- pop_modi |>
       group_by(!!!rlang::syms(gvars2)) |>
       reframe(
-        ex = lt(death = !!rlang::sym("death"), pop = !!popu)$ex[1],
-        death = round(
-          sum(!!rlang::sym("death"), na.rm = TRUE) /
-            sum(!!rlang::sym("rks"), na.rm = TRUE) *
-            1000,
-          2
-        )
+        ex = if (
+          dplyr::n() > 1L &&
+            all(is.finite(!!popu) & !!popu > 0) &&
+            all(is.finite(!!rlang::sym("death")))
+        ) {
+          lt(
+            death = !!rlang::sym("death"),
+            pop = !!popu,
+            sage = asr_age_breaks(.data$agegrp)
+          )$ex[1]
+        } else {
+          NA_real_
+        },
+        death = prop(!!rlang::sym("death"), !!popu, mp = 1000, decimal = 2)
       ) |>
       dplyr::relocate(death, .before = "ex")
   }

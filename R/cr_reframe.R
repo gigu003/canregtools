@@ -6,6 +6,12 @@
 #'        'fbswicds'. Use [cr_map()] to configure registry, area-type, or
 #'        custom grouping mappings.
 #'
+#' @details For counted inputs, each group is aggregated and its code is
+#'   stored in the `regicode` column of summary, population and site/morphology
+#'   tables. Original registry codes remain in `source_regicodes` and exclusion
+#'   records. Multiple stratifications produce overlapping summaries; include
+#'   `regicode` when calculating indicators after [cr_merge()] to keep groups
+#'   separate.
 #' @return Reframed canregs or fbswicds.
 #' @export
 #' @examples
@@ -129,12 +135,44 @@ reframe_groups <- function(group_codes, x) {
     selected <- structure(x[loc], class = class(x))
     result <- cr_merge(selected)
     result$regicode <- group
+    if (inherits(result, "fbswicd")) {
+      result <- aggregate_reframe_group(result, group)
+    }
     result
   })
   names(groups) <- group_names
   groups
 }
 
+
+# Assign counted strata to the requested group, retaining source provenance.
+aggregate_reframe_group <- function(x, code) {
+  for (part in c("fbswicd", "pop")) {
+    keys <- intersect(c("year", "sex", "cancer", "agegrp"), names(x[[part]]))
+    values <- setdiff(names(x[[part]]), c(regicode_vars(), keys))
+    aggregate <- if (part == "pop") sum_population else sum
+    x[[part]] <- x[[part]] |>
+      dplyr::group_by(dplyr::across(dplyr::all_of(keys))) |>
+      dplyr::summarise(
+        dplyr::across(dplyr::all_of(values), aggregate),
+        .groups = "drop"
+      )
+  }
+  if ("sitemorp" %in% names(x)) {
+    x$sitemorp <- x$sitemorp |>
+      dplyr::group_by(.data$year, .data$sex, .data$cancer) |>
+      dplyr::summarise(
+        icd10 = list(combine_tp(.data$icd10)),
+        morp = list(combine_tp(.data$morp)),
+        .groups = "drop"
+      )
+  }
+  for (part in intersect(c("fbswicd", "pop", "sitemorp"), names(x))) {
+    x[[part]]$regicode <- rep(as.character(code), nrow(x[[part]]))
+    x[[part]] <- x[[part]][c("regicode", setdiff(names(x[[part]]), "regicode"))]
+  }
+  x
+}
 
 #' Merge registry attributes into an `fbswicd` object
 #'

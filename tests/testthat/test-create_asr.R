@@ -112,18 +112,161 @@ test_that("show_var uses the displayed rate scale", {
   expect_equal(result$asr_var_wld85, model$asr_var * 100000^2)
 })
 
-test_that("create_asr skips registries without ASR population denominators", {
-  input <- fbsws
-  missing_population <- names(input)[[1]]
-  input[[1]]$pop <- input[[1]]$pop[0, , drop = FALSE]
-
-  result <- suppressWarnings(
-    create_asr(input, year, collapse = FALSE)
+test_that("create_asr retains counts with incomplete age-group population", {
+  input <- small_fbsws[[1]]
+  extra <- input$fbswicd
+  extra$year <- "2022"
+  input$fbswicd <- dplyr::bind_rows(input$fbswicd, extra)
+  extra_pop <- input$pop
+  extra_pop$year <- "2022"
+  input$pop <- dplyr::bind_rows(input$pop, extra_pop)
+  expected <- create_asr(input, year, sex, cancer)
+  affected_year <- as.character(input$pop$year[[1]])
+  input$pop$rks[[1]] <- NA_real_
+  warnings <- character()
+  result <- withCallingHandlers(
+    create_asr(
+      input,
+      year,
+      sex,
+      cancer,
+      show_pop = TRUE,
+      show_var = TRUE,
+      show_se = TRUE,
+      show_ci = TRUE
+    ),
+    warning = function(warning) {
+      warnings <<- c(warnings, conditionMessage(warning))
+      invokeRestart("muffleWarning")
+    }
   )
+  expect_match(paste(warnings, collapse = " "), affected_year, fixed = TRUE)
+  expect_equal(result$no_cases, expected$no_cases)
+  rates <- grep("^(cr|asr|truncr|cumur|pop)", names(result), value = TRUE)
+  bad <- result$year == affected_year
+  expect_equal(all(is.na(as.matrix(result[bad, rates]))), TRUE)
+  expect_equal(result$cr[!bad], expected$cr[!bad])
+  expect_equal(result$asr_cn2000[!bad], expected$asr_cn2000[!bad])
+  pooled <- suppressWarnings(create_asr(input, sex, cancer))
+  expect_equal(all(is.na(pooled$cr)), TRUE)
+  expect_equal(sum(pooled$no_cases), sum(expected$no_cases))
 
+  input$pop <- input$pop[-1, ]
+  result <- suppressWarnings(create_asr(input, year, sex, cancer))
+  expect_equal(result$no_cases, expected$no_cases)
+  expect_equal(all(is.na(result$cr[result$year == affected_year])), TRUE)
+  batch <- structure(list(input), class = c("fbswicds", "list"))
+  expect_equal(
+    suppressWarnings(create_asr(batch, year, sex, cancer, collapse = FALSE))[[
+      1
+    ]],
+    result
+  )
+})
+
+test_that("create_asr counts raw registries with absent population age rows", {
+  input <- canregs[[1]]
+  expected <- create_asr(input, year, sex, cancer)
+  input$POP <- input$POP[-3, ]
+  result <- suppressWarnings(create_asr(input, year, sex, cancer))
+  expect_equal(result$no_cases, expected$no_cases)
+  expect_equal(all(is.na(result$cr)), TRUE)
+  expect_equal(all(is.na(result$asr_cn2000)), TRUE)
+  input <- canregs[[1]]
+  input$POP$rks[[3]] <- 0
+  result <- suppressWarnings(create_asr(input, year, sex, cancer))
+  expect_equal(result$no_cases, expected$no_cases)
+  expect_equal(all(is.na(result$cr)), TRUE)
+  input <- canregs[[1]]
+  input$POP <- input$POP[as.character(input$POP$sex) == "1", ]
+  result <- suppressWarnings(create_asr(input, year, sex, cancer))
+  expect_equal(result$no_cases, expected$no_cases)
+  expect_equal(all(is.na(result$cr)), TRUE)
+  input <- fbsws[[1]]
+  input$pop <- complete_overall_sex(input$pop, "rks", "population")
+  input$pop$rks[which(input$pop$sex == "1")[[1]]] <- NA_real_
+  result <- suppressWarnings(create_asr(input, year, sex, cancer))
+  expect_equal(all(is.na(result$cr)), TRUE)
+})
+
+test_that("create_asr excludes years without population before grouping", {
+  input <- small_fbsws[[1]]
+  missing_year <- "1900"
+  extra <- input$fbswicd
+  extra$year <- missing_year
+  input$fbswicd <- dplyr::bind_rows(input$fbswicd, extra)
+  expected <- input
+  expected$fbswicd <- expected$fbswicd[
+    as.character(expected$fbswicd$year) != missing_year,
+  ]
+  warnings <- character()
+  result <- withCallingHandlers(
+    create_asr(input, year, sex, cancer, drop_missing_pop = TRUE),
+    warning = function(warning) {
+      warnings <<- c(warnings, conditionMessage(warning))
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_equal(result, create_asr(expected, year, sex, cancer))
+  expect_match(warnings, missing_year, fixed = TRUE)
+  expect_match(warnings, input$regicode, fixed = TRUE)
+  expect_equal(
+    suppressWarnings(create_asr(input, sex, cancer, drop_missing_pop = TRUE)),
+    create_asr(expected, sex, cancer)
+  )
+  batch <- structure(list(input), class = c("fbswicds", "list"))
+  expect_equal(
+    suppressWarnings(create_asr(
+      batch,
+      year,
+      sex,
+      cancer,
+      collapse = FALSE,
+      drop_missing_pop = TRUE
+    ))[[
+      1
+    ]],
+    result
+  )
+  input$pop <- input$pop[0, ]
+  error <- tryCatch(
+    suppressWarnings(create_asr(input, year, drop_missing_pop = TRUE)),
+    error = identity
+  )
+  expect_s3_class(error, "canregtools_asr_population_error")
+  expect_match(conditionMessage(error), "no summary years covered")
+})
+
+test_that("create_asr reports empty summaries and continues batch calculation", {
+  input <- small_fbsws
+  empty_registry <- names(input)[[1]]
+  input[[1]]$fbswicd <- input[[1]]$fbswicd[0, , drop = FALSE]
+
+  error <- tryCatch(create_asr(input[[1]], year), error = identity)
+  expect_s3_class(error, "canregtools_asr_empty_error")
+  expect_match(conditionMessage(error), empty_registry, fixed = TRUE)
+
+  warnings <- character()
+  result <- withCallingHandlers(
+    create_asr(input, year, collapse = FALSE),
+    warning = function(warning) {
+      warnings <<- c(warnings, conditionMessage(warning))
+      invokeRestart("muffleWarning")
+    }
+  )
   expect_s3_class(result, "asrs")
-  expect_length(result, length(input) - 1L)
-  expect_false(missing_population %in% names(result))
+  expect_equal(names(result), names(input)[-1])
+  expect_match(paste(warnings, collapse = " "), empty_registry, fixed = TRUE)
+  expect_equal(result[[1]], create_asr(input[[2]], year))
+  expect_s3_class(suppressWarnings(create_asr(input, year)), "asr")
+
+  input <- input[1]
+  class(input) <- c("fbswicds", "list")
+  error <- tryCatch(
+    suppressWarnings(create_asr(input, year)),
+    error = identity
+  )
+  expect_match(conditionMessage(error), "No registry has summary strata")
 })
 
 test_that("create_asr supports five-year age groups with 0-4 combined", {
@@ -215,4 +358,75 @@ test_that("create_asr uses exact standard-population regrouping", {
   expect_equal(observed$asr_wld85, round(expected$asr, 2))
   expect_equal(is.na(observed$truncr_wld85), TRUE)
   expect_equal(is.na(observed$cumur), TRUE)
+})
+
+test_that("drop_missing_pop keeps entirely absent population years by default", {
+  input <- small_fbsws[[1]]
+  baseline <- create_asr(input, year, sex, cancer)
+  extra <- input$fbswicd
+  extra$year <- "1900"
+  input$fbswicd <- dplyr::bind_rows(input$fbswicd, extra)
+  result <- suppressWarnings(create_asr(input, year, sex, cancer))
+  missing <- result[result$year == "1900", ]
+  expect_equal(missing$no_cases, baseline$no_cases)
+  rates <- grep("^(cr|asr|truncr|cumur)", names(missing), value = TRUE)
+  expect_equal(all(is.na(as.matrix(missing[rates]))), TRUE)
+  expect_equal(
+    lapply(result[result$year != "1900", ], identity),
+    lapply(baseline, identity)
+  )
+  expect_equal(
+    suppressWarnings(create_asr(
+      input,
+      year,
+      sex,
+      cancer,
+      drop_missing_pop = FALSE
+    )),
+    result
+  )
+  expect_equal(all(is.na(suppressWarnings(create_asr(input, cancer))$cr)), TRUE)
+  batch <- structure(list(input), class = c("fbswicds", "list"))
+  expect_equal(
+    suppressWarnings(create_asr(batch, year, sex, cancer, collapse = FALSE))[[
+      1
+    ]],
+    result
+  )
+  input$pop <- input$pop[0, ]
+  result <- suppressWarnings(create_asr(input, year, sex, cancer))
+  expect_equal(all(is.na(result$cr)), TRUE)
+  expect_equal(nrow(result), nrow(baseline) * 2L)
+})
+
+test_that("drop_missing_pop is forwarded through raw registry entry points", {
+  input <- canregs[[1]]
+  baseline <- create_asr(input, year, sex, cancer)
+  input$POP <- input$POP[0, ]
+  kept <- suppressWarnings(create_asr(
+    input,
+    year,
+    sex,
+    cancer,
+    drop_missing_pop = FALSE
+  ))
+  expect_equal(kept$no_cases, baseline$no_cases)
+  expect_equal(all(is.na(kept$cr)), TRUE)
+  batch <- structure(list(input), class = c("canregs", "list"))
+  expect_equal(
+    suppressWarnings(create_asr(
+      batch,
+      year,
+      sex,
+      cancer,
+      drop_missing_pop = FALSE,
+      collapse = FALSE
+    ))[[1]],
+    kept
+  )
+  error <- tryCatch(
+    suppressWarnings(create_asr(batch, year, drop_missing_pop = TRUE)),
+    error = identity
+  )
+  expect_match(conditionMessage(error), "No registry has summary strata")
 })

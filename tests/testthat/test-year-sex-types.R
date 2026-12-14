@@ -73,21 +73,6 @@ test_that("derived workflows output character year and sex columns", {
   expect_year_sex_character(create_site_morp(fbsw, year, sex, cancer))
 })
 
-test_that("canreg report data outputs character year and sex columns", {
-  data("canregs")
-  report <- create_canreg_report_data(
-    canregs,
-    year = 2021,
-    province = "河南省",
-    include_age_registry = FALSE
-  )
-
-  purrr::walk(report$pop, expect_year_sex_character)
-  purrr::walk(report$quality, expect_year_sex_character)
-  purrr::walk(report$inci, expect_year_sex_character)
-  purrr::walk(report$mort, expect_year_sex_character)
-})
-
 test_that("population periods remain intact through registry workflows", {
   data("canregs")
   src <- canregs[[1]]

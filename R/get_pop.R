@@ -8,6 +8,10 @@
 #' @param collapse Logical, if `TRUE`, collapses the list of results into a single data frame (only for list-type objects).
 #'
 #' @return A data frame or a list of data frames depending on `collapse`.
+#'   Year and sex identifiers are character columns. Population aggregation
+#'   retains `NA` when any contributing count is missing or invalid.
+#'   Demographic sums complete age schedules first, using the default 19 age
+#'   groups for raw population. Sums that omit sex use overall rows once.
 #' @export
 get_pop <- function(
   data,
@@ -78,16 +82,27 @@ getpop <- function(
   sum_by = NULL,
   pop = "POP"
 ) {
-  df <- purrr::pluck(data, pop)
+  df <- standardize_year_sex(purrr::pluck(data, pop))
   if (is.null(sum_by)) {
     return(df)
+  }
+  if (all(sum_by %in% c("regicode", "year", "sex", "agegrp"))) {
+    df <- complete_merge_population(
+      data,
+      pop,
+      population_years(df),
+      include_case_years = FALSE
+    )
+    if (!"sex" %in% sum_by) {
+      df <- overall_population(df, get_sumvar(data))
+    }
   }
   df |>
     dplyr::group_by(dplyr::across(dplyr::all_of(sum_by))) |>
     dplyr::reframe(
       dplyr::across(
         dplyr::all_of(get_sumvar(data)),
-        function(x) sum(x, na.rm = TRUE)
+        sum_population
       )
     )
 }

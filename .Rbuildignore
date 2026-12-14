@@ -16,3 +16,4 @@
 ^man-roxygen$
 ^\.positai$
 ^\.claude$
+^_project.yaml

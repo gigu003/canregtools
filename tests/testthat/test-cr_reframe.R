@@ -122,3 +122,66 @@ test_that("cr_reframe groups duplicate registry identifiers correctly", {
 test_that("combine_tp accepts an empty frequency list", {
   expect_identical(combine_tp(list()), stats::setNames(integer(), character()))
 })
+
+test_that("counted reframe summaries survive merging across stratifications", {
+  inputs <- small_fbsws
+  reframed <- cr_reframe(inputs, strat = c("province", "area_type", "registry"))
+  merged <- cr_merge(reframed)
+  codes <- vapply(reframed, function(x) x$regicode, character(1))
+  expect_s3_class(merged, "fbswicd")
+  expect_identical(
+    merged$source_regicodes,
+    sort(unname(vapply(inputs, function(x) x$regicode, character(1))))
+  )
+  for (part in c("fbswicd", "pop", "sitemorp")) {
+    expect_setequal(unique(merged[[part]]$regicode), codes)
+    expect_equal(
+      nrow(merged[[part]]),
+      sum(vapply(reframed, function(x) nrow(x[[part]]), integer(1)))
+    )
+  }
+  for (calculate in list(create_asr, create_quality, create_age_rate)) {
+    grouped <- calculate(merged, regicode, year, sex, cancer)
+    for (input in reframed) {
+      actual <- grouped[grouped$regicode == input$regicode, , drop = FALSE]
+      actual$regicode <- NULL
+      expected <- calculate(input, year, sex, cancer)
+      expect_equal(
+        dplyr::arrange(actual, year, sex, cancer),
+        dplyr::arrange(expected, year, sex, cancer)
+      )
+    }
+  }
+  expect_equal(nrow(validate_fbswicd(merged)), 0L)
+})
+
+test_that("province reframe adds counts and population once per source", {
+  inputs <- small_fbsws
+  result <- cr_reframe(inputs, strat = "province")
+  expect_s3_class(result, "fbswicd")
+  expect_identical(result$regicode, "410000")
+  expect_equal(
+    sum(result$fbswicd$fbs),
+    sum(vapply(inputs, function(x) sum(x$fbswicd$fbs), numeric(1)))
+  )
+  expect_equal(
+    sum(result$pop$rks),
+    sum(vapply(inputs, function(x) sum(x$pop$rks), numeric(1)))
+  )
+  expect_identical(unique(result$fbswicd$regicode), "410000")
+  expect_identical(unique(result$pop$regicode), "410000")
+  expect_equal(nrow(validate_fbswicd(result)), 0L)
+})
+
+test_that("empty counted groups retain schemas when merged again", {
+  input <- fbsws[[1]]
+  for (part in c("fbswicd", "pop", "sitemorp", "exclude")) {
+    input[[part]] <- input[[part]][FALSE, ]
+  }
+  inputs <- structure(list(input), class = c("fbswicds", "list"))
+  group <- cr_reframe(inputs, strat = "province")
+  merged <- cr_merge(structure(list(group), class = c("fbswicds", "list")))
+  expect_equal(nrow(merged$pop), 0L)
+  expect_named(merged$pop, names(group$pop))
+  expect_equal(nrow(merged$fbswicd), 0L)
+})

@@ -86,50 +86,7 @@
 #' )
 #' compare_mv(quality_data)
 compare_mv <- function(x, alpha = 0.05, reference = NULL) {
-  if (!inherits(x, "quality") && !inherits(x, "qualities")) {
-    stop("`x` must inherit from class 'quality' or 'qualities'.", call. = FALSE)
-  }
-
-  if (
-    !is.numeric(alpha) ||
-      length(alpha) != 1L ||
-      is.na(alpha) ||
-      !is.finite(alpha) ||
-      alpha <= 0 ||
-      alpha >= 1
-  ) {
-    stop(
-      "`alpha` must be a single number strictly between 0 and 1.",
-      call. = FALSE
-    )
-  }
-
-  if (inherits(x, "qualities")) {
-    x <- cr_merge(x)
-  }
-
-  if (!is.data.frame(x)) {
-    stop("`x` must resolve to a data frame.", call. = FALSE)
-  }
-  x <- standardize_year_sex(x)
-  if (nrow(x) == 0L) {
-    stop("`x` must contain at least one row.", call. = FALSE)
-  }
-
-  required <- c("regicode", "fbs", "mv")
-  missing <- setdiff(required, names(x))
-  if (length(missing) > 0L) {
-    stop(
-      "`x` is missing required columns: ",
-      paste(missing, collapse = ", "),
-      ".",
-      call. = FALSE
-    )
-  }
-
-  if (anyNA(x$regicode) || any(trimws(as.character(x$regicode)) == "")) {
-    stop("`regicode` must not contain missing or empty values.", call. = FALSE)
-  }
+  x <- prepare_quality_comparison(x, alpha, c("regicode", "fbs", "mv"))
 
   validate_mv_counts(x$fbs, "fbs")
   validate_mv_percent(x$mv, x$fbs)
@@ -143,25 +100,7 @@ compare_mv <- function(x, alpha = 0.05, reference = NULL) {
     x$mv_cases <- ifelse(x$fbs > 0, round(x$fbs * x$mv / 100), 0)
   }
 
-  measure_columns <- c(
-    "rks",
-    "fbs",
-    "inci",
-    "sws",
-    "mort",
-    "mi",
-    "mv",
-    "mv_cases",
-    "dco",
-    "ub",
-    "sub",
-    "mvs",
-    "ids",
-    "mult",
-    "death",
-    "ex"
-  )
-  strata <- setdiff(names(x), c("regicode", measure_columns))
+  strata <- quality_comparison_strata(x)
   reference <- prepare_comparison_reference(reference, "mv")
   validate_reference_keys(reference, strata)
   key_columns <- c(strata, "regicode")

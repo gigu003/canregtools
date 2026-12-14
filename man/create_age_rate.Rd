@@ -17,12 +17,19 @@ create_age_rate(
   mp = 1e+05,
   decimal = 6,
   show_pop = FALSE,
-  collapse = TRUE
+  collapse = TRUE,
+  drop_missing_pop = FALSE
 )
 
-\method{create_age_rate}{canreg}(x, ..., cancer_type = "big")
+\method{create_age_rate}{canreg}(x, ..., cancer_type = "big", drop_missing_pop = FALSE)
 
-\method{create_age_rate}{canregs}(x, ..., cancer_type = "big", collapse = TRUE)
+\method{create_age_rate}{canregs}(
+  x,
+  ...,
+  cancer_type = "big",
+  collapse = TRUE,
+  drop_missing_pop = FALSE
+)
 
 \method{create_age_rate}{fbswicds}(
   x,
@@ -32,7 +39,8 @@ create_age_rate(
   mp = 1e+05,
   decimal = 6,
   show_pop = FALSE,
-  collapse = TRUE
+  collapse = TRUE,
+  drop_missing_pop = FALSE
 )
 
 \method{create_age_rate}{fbswicd}(
@@ -42,7 +50,8 @@ create_age_rate(
   format = "long",
   mp = 1e+05,
   decimal = 6,
-  show_pop = FALSE
+  show_pop = FALSE,
+  drop_missing_pop = FALSE
 )
 }
 \arguments{
@@ -82,6 +91,15 @@ be rounded to two decimal places.}
 \item{show_pop}{Logical value whether output population or not.}
 
 \item{collapse}{Logical value whether output result as age_rate or age_rates.}
+
+\item{drop_missing_pop}{Logical. If \code{TRUE}, exclude years absent from the
+population table before grouping. The default \code{FALSE} retains their counts
+with missing rates. Years with incomplete age-group population remain,
+with all population-dependent rates returned as \code{NA}. Coverage is checked
+within original years before pooling, using the same rules as
+\code{\link[=create_asr]{create_asr()}} and \code{\link[=create_quality]{create_quality()}}.
+When pooling years, retaining a year absent from the population table
+makes the pooled rates \code{NA}.}
 }
 \value{
 A data frame of age-specific rates.

@@ -34,6 +34,13 @@ in which each row describes one issue and, where possible, identifies the
 source row and variable.
 }
 \details{
+Use \code{\link[=check_canregs]{check_canregs()}} for registry completeness checks with original values
+and population stratum details. Case-variable relationships remain within
+the scope of \code{validate_cases()} and \code{validate_canreg()}. \code{validate_canreg()}
+remains available with its existing output columns. Population rules,
+including missing optional \code{death} warnings and complete age schedules,
+are shared by both entry points and \code{validate_population()}.
+
 \code{validate_cases()} validates an incidence or mortality data frame.
 \code{validate_population()} validates a population data frame.
 \code{validate_canreg()} validates a \code{canreg} object or every registry in a

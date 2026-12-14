@@ -1,5 +1,172 @@
 # canregtools 0.2.11
 
+* `cr_clean()` reduces repeated calendar conversions when cleaning incidence
+  and mortality records with shared dates.
+
+* New `cr_split()` splits raw or counted objects by their stored registry
+  or summary group codes.
+
+* `check_canregs()` reuses case-year population matches for both coverage
+  summaries and missing-year diagnostics.
+
+* `check_canregs()` now focuses on FBcases/SWcases/SFcases/POP table
+  availability, POP rks/death completeness, and case-year population coverage.
+  It no longer inspects case coding columns or individual missing values.
+  The default result is a list with `tables`, `population`, `coverage`, and
+  `issues`; `format = "table"` returns the combined issue table.
+
+* `check_canregs()` now checks completeness only: required tables, columns
+  and missing values, population schedules/counts, and year coverage. It no
+  longer checks individual case-variable relationships or case-value validity.
+  `type = "all"` aliases completeness; `type = "records"` directs callers to
+  `validate_cases()`. Other validation entry points retain their behavior.
+
+* `check_canregs()` defaults to compact issue groups with counts and original
+  row references. Entire annual population outages are reported once; years
+  present in cases but absent from population are now detected. Use
+  `compact = FALSE` for row-level details. Legacy `validate_*()` output is
+  unchanged.
+
+* `count_canreg()` reports excluded registry-years in one warning grouped by
+  reason and year. New `drop_invalid_pop = TRUE` removes source years with
+  absent or invalid population before counting and duplicate-source summation,
+  using the same completeness and positive-population rules as `cr_filter()`.
+
+* `create_asr()`, `create_quality()`, and `create_age_rate()` place `regicode`
+  first whenever it is present in the output.
+
+* `create_asr()` now includes ages 70-74 in the 0-74 cumulative incidence
+  and mortality rates (`cumur`). Previously the calculation stopped at age 69.
+
+* `create_age_rate()` omits the auxiliary population `death` column from
+  long-format results, including when `show_pop = TRUE`.
+
+* `cr_merge()` methods consistently accept `...`, fixing the S3 generic/method
+  consistency warning during package checks.
+
+* `cr_reframe()` aggregates counted inputs under their requested group codes
+  in summary, population and site/morphology tables. Subsequent `cr_merge()`
+  retains province, area-type and registry summaries as distinct strata;
+  original registries remain recorded in `source_regicodes`.
+
+* `count_canreg()` retains population source `regicode` in counted component
+  tables while keeping a single `fbswicd` result for a `canreg` input.
+  `create_asr()`, `create_quality()`, and `create_age_rate()` can group a raw
+  `canreg` by `regicode`; omitting it aggregates sources during calculation.
+
+* `count_canreg()` adds `by_regicode = FALSE` and `sum_regicode = TRUE`.
+  Source counting returns a flat `fbswicds` list; repeated sources are added
+  without deduplication, or rejected with `sum_regicode = FALSE`.
+
+* `cr_merge()` retains source registry codes in component tables, including
+  population, and stores `source_regicodes`. Merged identifiers use a common
+  administrative parent when possible, or an explicit `regicode` override.
+  Raw merges preserve original population age schedules for distinct
+  sources; repeated sources are added after population completion. Rate calculations complete source populations before aggregation.
+
+* `cr_select()` reduces population expression variables to `pop`, `pop_years`,
+  `n_pop_years`, and `pop_year_range`. Removed aliases are `POP`,
+  `pop_n_years`, `pop_year_min`, and `pop_year_max`; use range indexing for
+  the lower and upper year bounds.
+
+* `cr_select()` uses `n_pop_years` for the population year-label count;
+  The old `pop_n_years` alias is no longer supported.
+
+* `cr_select()` renames `year_match` to `year_rule`. The old name remains a
+  compatible alias; supplying both arguments is an error.
+
+* Batch rate calculators combine invalid-population warnings into one warning
+  listing all affected registry codes. Other warning categories are preserved.
+
+* `create_asr()`, `create_quality()`, and `create_age_rate()` shorten invalid
+  population warnings to registry code and affected years, omitting repeated
+  sex strata. Counts and missing-rate handling are unchanged.
+
+* `count_canreg()` no longer scans and prints missing population records.
+  `quiet = FALSE` displays progress without per-record population diagnostics;
+  missing denominators remain `NA`. Use explicit checks or filtering upstream.
+
+* `cr_filter()` accepts `years` as a shared year vector or a named list keyed
+  by registry code. Unlisted registries retain their years. Year filtering
+  precedes other conditions and respects `part`.
+
+* `cr_filter()` adds `drop_invalid_pop = TRUE` to remove entire years with
+  incomplete or non-positive age-specific population from all components.
+  The existing `drop_missing_pop` option keeps its year-presence semantics.
+
+* `cr_select()` adds `subset` (with `index` retained as a legacy alias),
+  `years`, `by_year`, and `year_match`. Annual selection requires all metric
+  conditions to hold in the same year; missing requested years fail. Selection
+  preserves the original registries and their full time series.
+
+* `count_canreg()` adds `quiet = TRUE` to suppress messages and progress by
+  default. Set `quiet = FALSE` to display progress during the default batch strategy,
+  including population preparation, case aggregation, and per-registry
+  progress while splitting tables and assembling results.
+* Population-year filtering and statistical data preparation now share common
+  implementations. `create_asr()`, `create_age_rate()`, and `create_quality()`
+  retain counts with `NA` rates for incomplete population and check original
+  years before pooling. `create_quality()` also accepts `drop_missing_pop`.
+* Population totals in `get_pop()`, `cr_merge()`, and registry summaries retain
+  missing values and count supplied overall-sex population rows once.
+  `get_pop()` returns character year and sex identifiers. Population merges
+  preserve unknown contributions from missing source age rows and years.
+  Quality life tables use the declared age boundaries.
+* `cr_test()` uses ASR event metadata to test the recorded event. Legacy ASR
+  objects require an explicit event test. Separate incidence and mortality
+  tables can be supplied as `list(inci = ..., mort = ...)`. ASR merges reject
+  mixed recorded events. Quality comparisons share input preparation.
+* `check_canregs()` and `validate_canreg()` share their collection handling,
+  retaining their existing output schemas. Use `check_canregs()` for detailed
+  issues and `cr_map()` for grouping dictionaries; compatibility APIs remain.
+* `ls_attrs()` now returns the same available codes as `ls_vars("reframe")`,
+  including custom groups. Population-only `cr_select()` conditions no longer
+  calculate unrelated quality indicators.
+
+* Removed the plotting functions `draw_barchart()`, `draw_dumbbell()`,
+  `draw_linechart()`, and `draw_pyramid()`, and the report functions
+  `create_report()`, `create_canreg_report_data()`, `new_canreg_report()`, and
+  `validate_canreg_report()`. Their S3 methods and bundled report templates
+  are also removed. Existing scripts calling these functions must be updated.
+
+* `cr_filter()` gains `drop_missing_pop = FALSE`. Set it to `TRUE` to filter
+  selected incidence, mortality, follow-up, or summary components to each
+  registry's population years after applying other conditions. Follow-up
+  `SFcases` or `SF` uses incidence year, and follow-up-only registries are supported.
+
+* `count_canreg()`, `create_asr()`, and `create_age_rate()` gain `drop_missing_pop = FALSE` to retain
+  counts for years entirely absent from the population table. Set it to `TRUE`
+  to exclude those years. Retained years without complete population have `NA`
+  rates in `create_asr()`.
+
+* `create_asr()` retains case counts for years with incomplete or non-positive
+  age-group population and returns `NA` for rates and their uncertainty.
+  Affected years are reported in a warning. Pooled rates are also `NA` when a
+  contributing year has incomplete population. `count_canreg()` fills absent
+  standard population age rows with `NA` so counting can continue.
+
+* `create_asr()` reports registries with empty summary strata explicitly and
+  skips them with a registry-code warning in batch calculations, preventing
+  an empty input from failing inside `truncrate()`.
+  Population-related batch warnings retain the individual failure reasons,
+  including affected grouping keys and denominator values.
+  If every registry is skipped, the final error also includes those reasons.
+
+* `cr_select()` accepts `exclude` to remove registry codes before evaluating
+  conditions, in combination with `index`. Unnamed collections are supported.
+
+* `check_canregs()` separates registry completeness (`type = "completeness"`)
+  from individual case checks (`type = "records"`). The default checks both;
+  `check_type` identifies the category of each issue.
+
+* `check_canregs()` is the recommended registry-checking entry point, listing
+  problems with original values and row locations. `validate_canreg()` and
+  `validate_population()` share its population age-schedule and `rks`/`death`
+  rules; missing optional `death` counts are warnings. Existing interfaces remain.
+
+* `count_canreg()` continues counting when `rks` is missing, reporting the
+  registry code, year, sex, and age group. Affected population totals retain `NA`.
+
 * `ls_vars("reframe")` now includes valid custom grouping dictionaries from
   the active project/user directory, using their names as default labels and
   skipping invalid files with a warning. Built-in selection routing is unchanged.
@@ -43,8 +210,6 @@
 * `cr_select()` treats missing condition values as non-matches; its documentation
   clarifies that separate conditions can match different rows.
 * `create_quality()` now respects `decimal` when processing registry lists.
-* `create_asr()` now includes ages 70-74 in the 0-74 cumulative incidence
-  and mortality rates (`cumur`). Previously the calculation stopped at age 69.
 * `cumrate()` now excludes ages at or above `eage`, supports partial intervals,
   and validates the requested age range.
 

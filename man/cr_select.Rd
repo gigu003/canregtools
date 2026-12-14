@@ -9,17 +9,77 @@
 \alias{cr_select.summaries}
 \title{Select elements from objects with class \code{"canregs"}, or \code{"fbswicds"}}
 \usage{
-cr_select(data, ..., index = names(data))
+cr_select(
+  data,
+  ...,
+  subset = NULL,
+  exclude = NULL,
+  years = NULL,
+  by_year = FALSE,
+  year_rule = c("all", "any"),
+  index = NULL,
+  year_match = NULL
+)
 
-\method{cr_select}{canregs}(data, ..., index = names(data))
+\method{cr_select}{canregs}(
+  data,
+  ...,
+  subset = NULL,
+  exclude = NULL,
+  years = NULL,
+  by_year = FALSE,
+  year_rule = c("all", "any"),
+  index = NULL,
+  year_match = NULL
+)
 
-\method{cr_select}{asrs}(data, ..., index = names(data))
+\method{cr_select}{asrs}(
+  data,
+  ...,
+  subset = NULL,
+  exclude = NULL,
+  years = NULL,
+  by_year = FALSE,
+  year_rule = c("all", "any"),
+  index = NULL,
+  year_match = NULL
+)
 
-\method{cr_select}{age_rates}(data, ..., index = names(data))
+\method{cr_select}{age_rates}(
+  data,
+  ...,
+  subset = NULL,
+  exclude = NULL,
+  years = NULL,
+  by_year = FALSE,
+  year_rule = c("all", "any"),
+  index = NULL,
+  year_match = NULL
+)
 
-\method{cr_select}{fbswicds}(data, ..., index = names(data))
+\method{cr_select}{fbswicds}(
+  data,
+  ...,
+  subset = NULL,
+  exclude = NULL,
+  years = NULL,
+  by_year = FALSE,
+  year_rule = c("all", "any"),
+  index = NULL,
+  year_match = NULL
+)
 
-\method{cr_select}{summaries}(data, ..., index = names(data))
+\method{cr_select}{summaries}(
+  data,
+  ...,
+  subset = NULL,
+  exclude = NULL,
+  years = NULL,
+  by_year = FALSE,
+  year_rule = c("all", "any"),
+  index = NULL,
+  year_match = NULL
+)
 }
 \arguments{
 \item{data}{An object of class 'canregs', 'fbswicds', or 'asrs' from which
@@ -27,23 +87,45 @@ elements will be selected.}
 
 \item{...}{Optional conditions or expressions used to filter elements within
 the list or data frame. Conditions are evaluated for each element of
-the input object. For \code{canregs} and \code{fbswicds}, population-year
-expressions can refer to \code{POP} or \code{pop}, respectively. The aliases
-\code{pop_years}, \code{pop_n_years}, \code{pop_year_min}, \code{pop_year_max}, and
-\code{pop_year_range} are also available. They mean:
-\code{pop_years} is the sorted unique non-missing population year labels;
-\code{pop_n_years} is the number of those years; \code{pop_year_min} and
-\code{pop_year_max} are the minimum and maximum calendar-year bounds; and
-\code{pop_year_range} is a length-two vector containing those bounds.
-Period labels such as \code{"2003-2007"} contribute 2003 and 2007 to the
-respective bounds. For example, use
-\code{all(pop_years \%in\% as.character(2018:2022))} to require all population years to
-fall within 2018--2022.}
+the input object. Population expressions for \code{canregs} and \code{fbswicds}
+use four built-in variables: \code{pop} (the original population table),
+\code{pop_years} (sorted unique non-missing year labels), \code{n_pop_years}
+(number of those labels), and \code{pop_year_range} (minimum and maximum
+calendar-year bounds). Use \code{pop_year_range[1]} and \verb{[2]} for the lower
+and upper bounds. Period labels such as \code{"2003-2007"} contribute 2003
+and 2007 to the bounds but count as one label. For example, use
+\code{all(pop_years \%in\% as.character(2018:2022))} to require all population
+year labels to fall within 2018--2022.}
 
-\item{index}{A vector of indices specifying the elements to
+\item{subset}{A vector of indices specifying the elements to
 select. This can be a character vector (matching element names), a
 numeric vector (specifying positions), or a logical vector
-(indicating inclusion).}
+(indicating inclusion). \code{NULL} selects all elements. Character values
+match list names, whereas \code{exclude} matches registry codes.}
+
+\item{exclude}{Registry codes to exclude, supplied as a character or numeric
+vector. Exclusion is applied after \code{subset} and before conditions. Codes
+match each element's \code{regicode} when available, otherwise its list name.
+If a table contains multiple registry codes, any match excludes that
+entire element. Unknown codes are ignored. Defaults to \code{NULL}.}
+
+\item{years}{Optional vector of four-digit calendar years used to calculate
+selection metrics. Non-consecutive years are allowed. The returned
+registries retain all their original data. Supported for \code{canregs} and
+\code{fbswicds}; pooled period labels cannot be evaluated as individual years.}
+
+\item{by_year}{Calculate metrics separately for each year. Defaults to
+\code{FALSE}, which pools the selected years before calculating metrics.}
+
+\item{year_rule}{In annual mode, require all years (\code{"all"}, the default)
+or at least one year (\code{"any"}) to meet every metric condition on the same
+annual summary. Missing requested years and non-finite metrics fail.
+With \code{years = NULL}, use each registry's available years. Ignored when
+\code{by_year = FALSE}. Population coverage expressions refer to original data.}
+
+\item{index}{Legacy alias for \code{subset}. Supply only one of these arguments.}
+
+\item{year_match}{Legacy alias for \code{year_rule}. Supply only one of these.}
 }
 \value{
 An object of the same class as the input object, containing only the
@@ -56,26 +138,68 @@ conditions, or expressions. The selected elements are returned while
 preserving the class of the input object.
 }
 \details{
-Each comma-separated condition must be satisfied by at least one
-non-missing value within an element. The conditions may be satisfied by
-different rows. To require conditions on the same row, combine them with
-\code{&} in a single expression. Missing condition values do not count as matches.
+Selection keeps entire registry elements, including all their
+original years. Use \code{\link[=cr_filter]{cr_filter()}} to remove rows inside each registry.
+\code{subset} and \code{exclude} are applied before expression evaluation.
+
+Without year-based evaluation, each comma-separated condition must have
+at least one non-missing match; different rows may satisfy different
+conditions. Combine conditions with \code{&} to require a match on the same row.
+
+Supplying \code{years} restricts the data used to calculate selection metrics.
+With \code{by_year = FALSE}, metrics are recalculated from the pooled records,
+not averaged from annual rates. With \code{by_year = TRUE}, every metric
+expression must hold on the same annual summary, then \code{year_rule} combines
+the annual results. Only \code{canregs} and \code{fbswicds} support year evaluation.
+Write registry-attribute, population-coverage, and metric conditions as
+separate comma-separated expressions. Year-based metric expressions must
+return one logical value per summary.
+
+A requested year absent from the registry fails; a missing or non-finite
+metric comparison does not count as a match. No evaluable years means no
+match. With \code{years = NULL}, each registry uses its own available years,
+which may differ between registries.
+
+Population variables always describe the original population table,
+independently of \code{years}. \code{pop_years} is an expression variable, not a
+function argument. Use membership, \code{setequal()}, or range expressions to
+specify population coverage. Removed aliases \code{POP}, \code{pop_n_years},
+\code{pop_year_min}, and \code{pop_year_max} are not provided.
 }
 \examples{
 data("canregs")
-# Select elements which mi greather than 0.5 from `canregs`
+# Select registries with M/I greater than 0.5
 canregs_mi <- cr_select(canregs, mi > 0.5)
+# Exclude one or several registry codes
+cr_select(canregs, exclude = "410103")
+cr_select(canregs, exclude = c("410103", "410307"))
 # Select registries with population data for exactly three years
-canregs_three_years <- cr_select(canregs, pop_n_years == 3)
+canregs_three_years <- cr_select(canregs, n_pop_years == 3)
+# Require population to cover every specified year (extra years allowed)
+cr_select(canregs, all(as.character(2018:2022) \%in\% pop_years))
+# Require exactly these population year labels
+cr_select(canregs, setequal(pop_years, as.character(2018:2022)))
 # Select registries whose population years are all within 2018--2022
 canregs_period <- cr_select(
   canregs,
   all(pop_years \%in\% as.character(2018:2022))
 )
+# Select by position or list name
+cr_select(canregs, subset = 1:2)
+# Population bounds include the endpoints of pooled period labels
+cr_select(canregs, pop_year_range[1] >= 2018, pop_year_range[2] <= 2022)
+# Recalculate pooled metrics using only the specified years
+cr_select(canregs, mi > 0.5, years = 2020:2021)
+# Require all specified years to satisfy both annual conditions
+cr_select(canregs, inci > 250, mort < 200,
+  years = 2020:2021, by_year = TRUE, year_rule = "all")
+# Keep a registry if at least one year satisfies all conditions
+cr_select(canregs, mi > 0.5, mv > 70,
+  years = 2020:2021, by_year = TRUE, year_rule = "any")
 # The original population data can also be used directly
 canregs_three_years <- cr_select(
   canregs,
-  length(unique(POP$year)) == 3
+  length(unique(pop$year)) == 3
 )
 
 # Select elements from obejct with class of `fbswicds`

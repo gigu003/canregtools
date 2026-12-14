@@ -31,7 +31,7 @@ check_group_vars <- function(x, ..., quiet = TRUE) {
 #' @noRd
 pre_deal_pop <- function(x, ...) {
   # Extract the population data from the input list
-  pop <- purrr::pluck(x, "pop")
+  pop <- complete_merge_population(x, "pop", population_years(x$pop))
 
   # Retrieve the accepted area code variables from the regicode object
   accept_vars <- regicode_vars()
@@ -57,11 +57,12 @@ pre_deal_pop <- function(x, ...) {
   pop <- complete_overall_sex(
     pop,
     purrr::map_chr(sum_vars, rlang::as_string),
-    "population"
+    "population",
+    na_rm = FALSE
   )
   pop_modi <- pop |>
     group_by(!!!gvars1, !!rlang::sym("agegrp")) |>
-    reframe(across(c(!!!sum_vars), \(x) sum(x, na.rm = TRUE))) |>
+    reframe(across(c(!!!sum_vars), sum_population)) |>
     ungroup()
 
   pop_modi
@@ -117,7 +118,7 @@ pre_deal_fbswicd <- function(x, ..., .arrange = TRUE) {
 
 
 # Resolve sex totals at the original grain before collapsing any dimensions.
-complete_overall_sex <- function(data, values, component) {
+complete_overall_sex <- function(data, values, component, na_rm = TRUE) {
   keys <- intersect(
     c(setdiff(regicode_vars(), "sex"), "year", "cancer", "agegrp"),
     names(data)
@@ -135,7 +136,7 @@ complete_overall_sex <- function(data, values, component) {
   data <- data |>
     dplyr::group_by(dplyr::across(dplyr::all_of(c(keys, "sex")))) |>
     dplyr::summarise(
-      dplyr::across(dplyr::all_of(values), \(x) sum(x, na.rm = TRUE)),
+      dplyr::across(dplyr::all_of(values), \(x) sum(x, na.rm = na_rm)),
       .groups = "drop"
     )
   totals <- data[data$sex == "0" & !is.na(data$sex), ]
@@ -198,7 +199,8 @@ complete_summary_age_groups <- function(x, values) {
   population <- complete_overall_sex(
     x$pop,
     intersect(c("rks", "death"), names(x$pop)),
-    "population"
+    "population",
+    na_rm = FALSE
   )
   keys <- intersect(
     c(regicode_vars(), "year", "sex", "cancer", "agegrp"),

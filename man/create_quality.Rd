@@ -8,15 +8,21 @@
 \alias{create_quality.fbswicd}
 \title{Calculate quality indicators}
 \usage{
-create_quality(x, ..., decimal = 2, collapse = TRUE)
+create_quality(x, ..., decimal = 2, collapse = TRUE, drop_missing_pop = FALSE)
 
-\method{create_quality}{canreg}(x, ..., cancer_type = "big")
+\method{create_quality}{canreg}(x, ..., cancer_type = "big", drop_missing_pop = FALSE)
 
-\method{create_quality}{canregs}(x, ..., cancer_type = "big", collapse = TRUE)
+\method{create_quality}{canregs}(
+  x,
+  ...,
+  cancer_type = "big",
+  collapse = TRUE,
+  drop_missing_pop = FALSE
+)
 
-\method{create_quality}{fbswicds}(x, ..., decimal = 2, collapse = TRUE)
+\method{create_quality}{fbswicds}(x, ..., decimal = 2, collapse = TRUE, drop_missing_pop = FALSE)
 
-\method{create_quality}{fbswicd}(x, ..., decimal = 2)
+\method{create_quality}{fbswicd}(x, ..., decimal = 2, drop_missing_pop = FALSE)
 }
 \arguments{
 \item{x}{The input data, object with class of \code{'fbswicd'}, \code{'fbswicds'},
@@ -31,6 +37,12 @@ combined gender.}
 quality indicator values. Defaults to 2.}
 
 \item{collapse}{Logical value whether output result as quality or qualites.}
+
+\item{drop_missing_pop}{Logical. If \code{TRUE}, exclude years absent from the
+population table before grouping. The default \code{FALSE} retains counts.
+Incomplete population makes incidence, mortality and population totals
+\code{NA}; count-based quality proportions remain available.
+The same coverage rules are used by \code{\link[=create_asr]{create_asr()}} and \code{\link[=create_age_rate]{create_age_rate()}}.}
 
 \item{cancer_type}{A character string specifying the classification method
 used to categorize ICD-10 codes. This determines how ICD-10 codes are

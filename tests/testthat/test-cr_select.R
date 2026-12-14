@@ -68,7 +68,7 @@ test_that("cr_select filters canregs by population year count and range", {
     )
   }
 
-  selected_count <- cr_select(year_data, pop_n_years == 3)
+  selected_count <- cr_select(year_data, n_pop_years == 3)
   expect_named(selected_count, "410103")
 
   selected_range <- cr_select(
@@ -79,7 +79,7 @@ test_that("cr_select filters canregs by population year count and range", {
 
   selected_direct <- cr_select(
     year_data,
-    length(unique(POP$year)) == 3
+    length(unique(pop$year)) == 3
   )
   expect_named(selected_direct, "410103")
 })
@@ -108,8 +108,8 @@ test_that("cr_select filters fbswicds by population year count and range", {
 
   selected_range <- cr_select(
     year_fbsw,
-    pop_year_min >= 2018,
-    pop_year_max <= 2022
+    pop_year_range[1] >= 2018,
+    pop_year_range[2] <= 2022
   )
   expect_named(selected_range, c("410103", "410307"))
 })
@@ -120,8 +120,8 @@ test_that("cr_select derives calendar bounds from population period labels", {
 
   selected <- cr_select(
     year_data,
-    pop_year_min == 2003,
-    pop_year_max == 2007
+    pop_year_range[1] == 2003,
+    pop_year_range[2] == 2007
   )
 
   expect_named(selected, "410103")
@@ -140,4 +140,210 @@ test_that("selection ignores missing matches and documents separate row semantic
   expect_named(cr_select(x, year == "2019", cr > 50), "a")
   expect_length(cr_select(x, year == "2019" & cr > 50), 0L)
   expect_named(cr_select(x, is.na(cr)), c("b", "c"))
+})
+
+test_that("exclude uses registry codes and combines with index and conditions", {
+  x <- canregs
+  names(x) <- paste0("label", seq_along(x))
+  codes <- vapply(x, function(z) z$regicode, character(1))
+  expect_equal(cr_select(x, exclude = codes[1]), cr_select(x, index = -1))
+  expect_equal(cr_select(x, exclude = codes[1:2]), cr_select(x, index = -(1:2)))
+  expect_equal(
+    cr_select(x, index = c(3, 1, 2), exclude = codes[1]),
+    cr_select(x, index = c(3, 2))
+  )
+  expect_equal(
+    cr_select(canregs, mi > 0.5, exclude = "411721"),
+    structure(list(), names = character(), class = class(canregs))
+  )
+  expect_equal(cr_select(x, exclude = "unknown"), x)
+  expect_equal(cr_select(x, exclude = character()), x)
+  expect_equal(
+    cr_select(x, exclude = as.numeric(codes[1])),
+    cr_select(x, index = -1)
+  )
+  unnamed <- unname(x)
+  expect_equal(
+    cr_select(unnamed, exclude = codes[1]),
+    cr_select(unnamed, index = -1)
+  )
+})
+
+test_that("exclude works across supported collection classes", {
+  inputs <- list(
+    canregs,
+    fbsws,
+    create_asr(fbsws, collapse = FALSE),
+    create_age_rate(fbsws, collapse = FALSE),
+    summary(canregs, collapse = FALSE)
+  )
+  for (x in inputs) {
+    code <- names(x)[1]
+    expect_equal(cr_select(x, exclude = code), cr_select(x, index = -1))
+    expect_s3_class(cr_select(x, exclude = names(x)), class(x)[1])
+    expect_length(cr_select(x, exclude = names(x)), 0L)
+  }
+  x <- structure(
+    list(a = data.frame(cr = 1), b = data.frame(cr = 2)),
+    class = c("asrs", "list")
+  )
+  expect_named(cr_select(x, exclude = "a"), "b")
+  expect_snapshot(error = TRUE, cr_select(canregs, exclude = NA_character_))
+  expect_snapshot(error = TRUE, cr_select(canregs, exclude = list("410103")))
+})
+
+test_that("subset replaces index without changing selections", {
+  expect_identical(
+    cr_select(canregs, subset = 1:2),
+    cr_select(canregs, index = 1:2)
+  )
+  expect_identical(
+    cr_select(canregs, subset = names(canregs)[1]),
+    cr_select(canregs, index = 1)
+  )
+  expect_identical(
+    cr_select(canregs, subset = c(TRUE, FALSE, FALSE)),
+    cr_select(canregs, index = 1)
+  )
+  expect_snapshot(error = TRUE, cr_select(canregs, subset = 1, index = 2))
+})
+
+test_that("annual selection requires conditions in the same year", {
+  x <- canregs[1]
+  class(x) <- class(canregs)
+  registry <- x[[1]]
+  fb <- registry$FBcases[rep(1L, 4), ]
+  fb$inciden <- as.Date(c(
+    "2020-06-01",
+    "2020-06-01",
+    "2021-06-01",
+    "2021-06-01"
+  ))
+  fb$basi <- c(7, 7, 0, 0)
+  sw <- registry$SWcases[1, ]
+  sw$deathda <- as.Date("2021-06-01")
+  population <- registry$POP
+  population$year <- "2020"
+  population2 <- population
+  population2$year <- "2021"
+  registry$FBcases <- fb
+  registry$SWcases <- sw
+  registry$POP <- rbind(population, population2)
+  x[[1]] <- registry
+  expect_length(
+    cr_select(
+      x,
+      mv > 90,
+      mi > 0.4,
+      years = 2020:2021,
+      by_year = TRUE,
+      year_rule = "any"
+    ),
+    0
+  )
+  expect_identical(cr_select(x, mv > 90, years = 2020, by_year = TRUE), x)
+  expect_length(cr_select(x, mv > 90, years = 2020:2021, by_year = TRUE), 0)
+  expect_identical(
+    cr_select(
+      x,
+      mv > 90,
+      years = 2020:2021,
+      by_year = TRUE,
+      year_rule = "any"
+    ),
+    x
+  )
+  expect_length(cr_select(x, mv > 90, years = 2019:2020, by_year = TRUE), 0)
+  expect_identical(
+    cr_select(
+      x,
+      mv > 90,
+      years = 2019:2020,
+      by_year = TRUE,
+      year_rule = "any"
+    ),
+    x
+  )
+  expect_identical(cr_select(x, mv == 50, years = 2020:2021), x)
+  expect_length(cr_select(x, mi > 0, years = 2019, by_year = TRUE), 0)
+  counted <- count_canreg(x)
+  expect_identical(
+    cr_select(counted, mv > 90, years = 2020, by_year = TRUE),
+    counted
+  )
+  expect_length(
+    cr_select(
+      counted,
+      mv > 90,
+      mi > 0.4,
+      years = 2020:2021,
+      by_year = TRUE,
+      year_rule = "any"
+    ),
+    0
+  )
+})
+
+test_that("year selection validates scope and rejects unavailable information", {
+  expect_snapshot(error = TRUE, cr_select(canregs, years = "2020-2021"))
+  expect_snapshot(error = TRUE, cr_select(canregs, years = integer()))
+  expect_snapshot(error = TRUE, cr_select(canregs, by_year = NA))
+  expect_snapshot(
+    error = TRUE,
+    cr_select(canregs, by_year = TRUE, year_rule = "some")
+  )
+  expect_snapshot(
+    error = TRUE,
+    cr_select(structure(list(), class = "asrs"), years = 2021)
+  )
+  expect_snapshot(
+    error = TRUE,
+    cr_select(canregs, mi > 0 & n_pop_years > 0, years = 2021)
+  )
+  expect_snapshot(
+    error = TRUE,
+    cr_select(canregs, c(TRUE, FALSE), by_year = TRUE)
+  )
+  empty <- structure(list(), class = class(canregs))
+  expect_identical(cr_select(empty, by_year = TRUE), empty)
+  expect_identical(
+    cr_select(canregs, n_pop_years > 0, years = 2021),
+    cr_select(canregs, subset = 1:2)
+  )
+  expect_identical(
+    cr_select(canregs, subset = 1, years = 2021),
+    cr_select(canregs, index = 1)
+  )
+  x <- canregs[1]
+  class(x) <- class(canregs)
+  x[[1]]$FBcases <- x[[1]]$FBcases[0, ]
+  expect_length(cr_select(x, mi > 0, by_year = TRUE), 0)
+  expect_length(cr_select(x, mv > 0, by_year = TRUE), 0)
+  x[[1]]$POP$year <- "2020-2021"
+  expect_snapshot(error = TRUE, cr_select(x, by_year = TRUE))
+})
+
+
+test_that("year_match remains a compatible alias for year_rule", {
+  expect_identical(
+    cr_select(canregs, mi > 0.5, by_year = TRUE, year_rule = "any"),
+    cr_select(canregs, mi > 0.5, by_year = TRUE, year_match = "any")
+  )
+  expect_snapshot(
+    error = TRUE,
+    cr_select(canregs, year_rule = "all", year_match = "any")
+  )
+})
+
+
+test_that("population expression variables have one canonical spelling", {
+  for (old in c("pop_n_years", "pop_year_min", "pop_year_max", "POP")) {
+    expr <- rlang::new_quosure(rlang::sym(old), env = baseenv())
+    failed <- tryCatch(cr_select(canregs, !!expr), error = function(cnd) cnd)
+    expect_s3_class(failed, "error")
+  }
+  expect_identical(
+    cr_select(canregs, n_pop_years >= 1),
+    cr_select(canregs, length(pop_years) >= 1)
+  )
 })

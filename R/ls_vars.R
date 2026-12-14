@@ -106,17 +106,18 @@ ls_dict_files <- function(full.names = FALSE, with_info = FALSE) {
   )
 }
 
-#' list built-in attributes name used in `cr_reframe()`
+#' List available grouping attributes used in `cr_reframe()`
 #'
 #'
-#' @return A character vector.
+#' @return A character vector of the same grouping codes listed by
+#'   `ls_vars("reframe")`, including valid custom dictionaries.
 #' @export
 #'
 #' @examples
 #' ls_attrs()
 #'
 ls_attrs <- function() {
-  c("registry", "region", "area_type", "province", "city")
+  ls_vars("reframe")$code
 }
 
 #' Delete a dictionary file from canregtools config

@@ -53,7 +53,7 @@ post_sex_specific_cancer <- function(x) {
         "rks",
         "agegrp"
       )),
-      ~0
+      ~ ifelse(is.na(.x), NA, 0)
     ))
   bind_rows(res, sex_not_cancer) |>
     standardize_year_sex()
@@ -94,7 +94,7 @@ post_vars <- function(data) {
   }
   data |>
     standardize_year_sex() |>
-    dplyr::relocate(!!!rlang::syms(c("year", "sex", "cancer")))
+    dplyr::relocate(dplyr::any_of(c("regicode", "year", "sex", "cancer")))
 }
 
 #' Drop the total cancer

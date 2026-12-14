@@ -130,8 +130,9 @@ test_that("explicit missing counts and absent population ages are not zero-fille
   missing_population$pop <- missing_population$pop[
     as.integer(missing_population$pop$agegrp) != 10L,
   ]
-  expect_snapshot(
-    error = TRUE,
-    create_asr(missing_population, year, sex, cancer)
-  )
+  result <- suppressWarnings(create_asr(missing_population, year, sex, cancer))
+  expected <- create_asr(x, year, sex, cancer)
+  expect_equal(result$no_cases, expected$no_cases)
+  expect_equal(all(is.na(result$cr)), TRUE)
+  expect_equal(all(is.na(result$asr_cn2000)), TRUE)
 })

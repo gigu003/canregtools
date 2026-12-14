@@ -134,7 +134,7 @@ cr_clean.FBcases <- function(
     select(!!!rlang::syms(sel_vars)) |>
     mutate(
       !!regi_num := row_number(),
-      !!year := as.character(format(!!inciden, "%Y")),
+      !!year := case_event_year(!!inciden),
       !!sex := tidy_sex(!!sex),
       !!age := calc_age(!!birthda, !!inciden),
       !!basi := as.integer(!!basi),
@@ -186,7 +186,7 @@ cr_clean.SWcases <- function(
     ) |>
     mutate(
       !!regi_num := row_number(),
-      !!year := as.character(format(!!deathda, "%Y")),
+      !!year := case_event_year(!!deathda),
       !!sex := tidy_sex(!!sex),
       !!age := calc_age(!!birthda, !!deathda),
       !!icd10 := toupper(!!icd10),
@@ -213,6 +213,15 @@ cr_clean.SWcases <- function(
 }
 
 
+case_event_year <- function(x) {
+  if (!identical(class(x), "Date")) {
+    return(as.character(format(x, "%Y")))
+  }
+  days <- unclass(x)
+  distinct <- unique(days)
+  format(.Date(distinct), "%Y")[match(days, distinct)]
+}
+
 #' @rdname cr_clean
 #' @method cr_clean POP
 #' @export
@@ -225,6 +234,15 @@ cr_clean.POP <- function(
   age_breaks = c(0, 1, seq(5, 85, 5)),
   label_tail = NULL,
   cancer_type = "big"
+) {
+  clean_population(x, age_breaks, label_tail)
+}
+
+clean_population <- function(
+  x,
+  age_breaks,
+  label_tail,
+  allow_missing_rks = FALSE
 ) {
   age_breaks <- validate_age_breaks(age_breaks)
   if (age_breaks[1] != 0 || tail(age_breaks, 1) > 85) {
@@ -250,6 +268,17 @@ cr_clean.POP <- function(
       dplyr::group_modify(function(.x, .y) {
         source <- suppressWarnings(as.numeric(as.character(.x$agegrp)))
         standard <- list(seq(0, 85, 5), c(0, 1, seq(5, 85, 5)))
+        if (
+          allow_missing_rks &&
+            !anyNA(source) &&
+            !anyDuplicated(source) &&
+            all(source %in% standard[[2]])
+        ) {
+          schedule <- standard[[if (1 %in% source) 2L else 1L]]
+          .x <- .x[match(schedule, source), , drop = FALSE]
+          .x$agegrp <- schedule
+          source <- schedule
+        }
         if (
           anyNA(source) ||
             anyDuplicated(source) ||
@@ -287,7 +316,7 @@ cr_clean.POP <- function(
           invalid <- (!raw_missing & !is.finite(values)) |
             is.nan(values) |
             (!is.na(values) & values < 0) |
-            (variable == "rks" & raw_missing)
+            (variable == "rks" & raw_missing & !allow_missing_rks)
           if (any(invalid)) {
             invalid_age <- paste(source[invalid], collapse = ", ")
             invalid_value <- paste(
@@ -309,6 +338,7 @@ cr_clean.POP <- function(
               "non-negative numbers. Missing optional `death` values are allowed."
             )
           }
+          values[raw_missing] <- NA_real_
           result[[variable]] <- if (aligned) {
             values
           } else {

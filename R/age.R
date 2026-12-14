@@ -156,13 +156,28 @@ calc_age <- function(birth_date, onset_date) {
   # Identify non-NA values
   valid_idx <- !(is.na(birth_date) | is.na(onset_date))
 
-  # Convert each date vector once instead of formatting six components.
-  birth <- as.POSIXlt(birth_date[valid_idx], tz = "UTC")
-  onset <- as.POSIXlt(onset_date[valid_idx], tz = "UTC")
+  birth <- date_age_components(birth_date[valid_idx])
+  onset <- date_age_components(onset_date[valid_idx])
   before_birthday <- onset$mon < birth$mon |
     (onset$mon == birth$mon & onset$mday < birth$mday)
   age[valid_idx] <- as.numeric(onset$year - birth$year - before_birthday)
   age
+}
+
+date_age_components <- function(x) {
+  if (!identical(class(x), "Date")) {
+    return(as.POSIXlt(x, tz = "UTC"))
+  }
+  # Convert distinct dates before expanding the three calendar fields used here.
+  days <- unclass(x)
+  distinct <- unique(days)
+  index <- match(days, distinct)
+  parts <- as.POSIXlt(.Date(distinct), tz = "UTC")
+  list(
+    year = parts$year[index],
+    mon = parts$mon[index],
+    mday = parts$mday[index]
+  )
 }
 
 #' Expand grouped population to single-year ages while preserving an open group

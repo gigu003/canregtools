@@ -12,11 +12,40 @@
 #'    grouping. Defaults to `c(0, 1, seq(5, 85, 5))`.
 #' @param label_tail Optional. A string to append to age group labels
 #'    (e.g., `"+"` for open-ended intervals). Defaults to `NULL`.
+#' @param quiet Logical. Defaults to `TRUE` to suppress progress and messages.
+#'   Set to `FALSE` to display progress. Warnings and errors are retained.
 #' @param strategy Counting strategy for a canregs object. The default,
 #'    "batch", cleans and aggregates all registry case tables together.
 #'    Use "registry" for the original one-registry-at-a-time path.
+#' @param drop_missing_pop Logical. If `TRUE`, exclude years absent from each
+#'   registry's population table from all summary components. The default
+#'   `FALSE` retains their counts. Years with incomplete age-group population
+#'   remain in either mode.
+#' @param drop_invalid_pop Logical. Default `FALSE`. If `TRUE`, remove whole
+#'   source-registry years with absent population, incomplete or duplicate
+#'   standard age schedules, incomplete sex coverage, or missing, non-finite
+#'   or non-positive `rks`. Filtering precedes counting and source summation.
+#'   Exclusions are reported in one warning grouped by reason and year.
+#' @param by_regicode Logical. If `TRUE`, split source registries inside every
+#'   input member and return a flat `fbswicds` list named by source code.
+#'   The default `FALSE` retains the input object's counting units.
+#' @param sum_regicode Logical. With `by_regicode = TRUE`, sum repeated sources
+#'   across members by default. `FALSE` errors on repeated source codes.
+#'   Summation adds cases and population without deduplicating records.
+#'   Ignored when `by_regicode = FALSE`.
 #' @template cancer_type
 #' @return Object with class of 'fbswicd' or 'fbswicds'.
+#' @details Missing population counts (`rks`, including blank values) are
+#'   retained without emitting per-record diagnostic messages. Case counting
+#'   continues and affected population groups retain `NA`, including after age
+#'   aggregation or interpolation. Other invalid population counts still error.
+#'   Missing rows in a standard population age schedule are completed with
+#'   `NA` population counts so case counting can continue.
+#'   If input population contains `regicode`, source codes are retained in
+#'   summary, population, and site/morphology tables. A single `canreg` still
+#'   returns one `fbswicd`; use `regicode` as a grouping variable in rate and
+#'   quality calculations to obtain source-specific results. Omitting it pools
+#'   sources at calculation time. `by_regicode = TRUE` instead returns a list.
 #' @seealso [cr_clean()], [classify_icd10()], [create_asr()]
 #' @export
 #'
@@ -31,8 +60,34 @@ count_canreg <- function(
   age_breaks = c(0, 1, seq(5, 85, 5)),
   label_tail = NULL,
   cancer_type = "big",
-  strategy = c("batch", "registry")
+  strategy = c("batch", "registry"),
+  drop_missing_pop = FALSE,
+  quiet = TRUE,
+  by_regicode = FALSE,
+  sum_regicode = TRUE,
+  drop_invalid_pop = FALSE
 ) {
+  check_drop_missing_pop(drop_missing_pop)
+  if (!is.logical(quiet) || length(quiet) != 1L || is.na(quiet)) {
+    stop("`quiet` must be TRUE or FALSE.", call. = FALSE)
+  }
+  check_registry_count_options(by_regicode, sum_regicode)
+  check_drop_invalid_pop(drop_invalid_pop)
+  if (drop_missing_pop || drop_invalid_pop) {
+    x <- prepare_count_population(x, drop_missing_pop, drop_invalid_pop)
+    return(count_canreg(
+      x,
+      age_breaks = age_breaks,
+      label_tail = label_tail,
+      cancer_type = cancer_type,
+      strategy = strategy,
+      quiet = quiet,
+      by_regicode = by_regicode,
+      sum_regicode = sum_regicode,
+      drop_missing_pop = FALSE,
+      drop_invalid_pop = FALSE
+    ))
+  }
   UseMethod("count_canreg", x)
 }
 
@@ -49,18 +104,49 @@ count_canreg <- function(
 count_canreg.canregs <- function(
   x,
   ...,
-  strategy = c("batch", "registry")
+  strategy = c("batch", "registry"),
+  drop_missing_pop = FALSE,
+  quiet = TRUE,
+  by_regicode = FALSE,
+  sum_regicode = TRUE,
+  drop_invalid_pop = FALSE
 ) {
+  if (drop_missing_pop || drop_invalid_pop) {
+    return(count_canreg(
+      x,
+      ...,
+      strategy = strategy,
+      quiet = quiet,
+      by_regicode = by_regicode,
+      sum_regicode = sum_regicode,
+      drop_missing_pop = drop_missing_pop,
+      drop_invalid_pop = drop_invalid_pop
+    ))
+  }
+  check_drop_missing_pop(drop_missing_pop)
+  check_registry_count_options(by_regicode, sum_regicode)
+  if (by_regicode) {
+    x <- counting_sources(x, sum_regicode, drop_missing_pop)
+  }
   strategy <- match.arg(strategy)
-  if (strategy == "batch") {
-    return(count_canreg_batch(x, ...))
+  if (
+    strategy == "batch" && !any(vapply(x, needs_source_counting, logical(1)))
+  ) {
+    return(count_canreg_batch(
+      x,
+      ...,
+      drop_missing_pop = drop_missing_pop,
+      quiet = quiet
+    ))
   }
 
   res <- purrr::map(
     x,
     count_canreg,
     ...,
-    .progress = "Counting canregs #"
+    drop_missing_pop = drop_missing_pop,
+    quiet = quiet,
+    .progress = if (quiet) FALSE else "Counting canregs #"
   )
   structure(res, class = c("fbswicds", "list"))
 }
@@ -69,14 +155,31 @@ count_canreg_batch <- function(
   x,
   age_breaks = c(0, 1, seq(5, 85, 5)),
   label_tail = NULL,
-  cancer_type = "big"
+  cancer_type = "big",
+  drop_missing_pop = FALSE,
+  quiet = TRUE
 ) {
+  check_drop_missing_pop(drop_missing_pop)
   if (length(x) == 0L) {
     return(structure(
       list(),
       names = names(x),
       class = c("fbswicds", "list")
     ))
+  }
+
+  progress <- if (!quiet) {
+    cli::cli_progress_bar(
+      "Counting canregs #",
+      total = 6L * length(x) + 1L,
+      format = "{cli::pb_name} {cli::pb_bar} {cli::pb_percent} | {cli::pb_status}"
+    )
+  }
+  if (!quiet) {
+    on.exit(cli::cli_progress_done(id = progress), add = TRUE)
+  }
+  if (!quiet) {
+    cli::cli_progress_update(id = progress, status = "Preparing populations")
   }
 
   registry_index <- rlang::sym(".canreg_index")
@@ -100,19 +203,38 @@ count_canreg_batch <- function(
 
   prepared <- vector("list", length(x))
   for (index in seq_along(x)) {
-    registry <- x[[index]]
+    registry <- filter_population_years(
+      x[[index]],
+      c("FBcases", "SWcases"),
+      "POP",
+      drop_missing_pop
+    )
     fb <- registry$FBcases
     fb[[".canreg_index"]] <- index
     sw <- registry$SWcases
     sw[[".canreg_index"]] <- index
-    pop <- cr_clean(
-      registry$POP,
+    pop <- count_population(
+      registry,
       age_breaks = age_breaks,
       label_tail = label_tail,
-      cancer_type = cancer_type
+      cancer_type = cancer_type,
+      quiet = quiet
     )
     pop[[".canreg_index"]] <- index
     prepared[[index]] <- list(FBcases = fb, SWcases = sw, POP = pop)
+    if (!quiet) {
+      cli::cli_progress_update(
+        id = progress,
+        set = index,
+        status = paste0("Preparing registry ", index, "/", length(x))
+      )
+    }
+  }
+  if (!quiet) {
+    cli::cli_progress_update(
+      id = progress,
+      status = "Cleaning and aggregating cases"
+    )
   }
   fb_raw <- purrr::map(prepared, "FBcases") |>
     bind_rows()
@@ -297,22 +419,41 @@ count_canreg_batch <- function(
     bind_rows() |>
     standardize_year_sex()
 
-  split_result <- function(data) {
+  if (!quiet) {
+    cli::cli_progress_update(
+      id = progress,
+      set = length(x) + 1L,
+      status = "Assembling registry results"
+    )
+  }
+  split_result <- function(data, label, offset) {
     purrr::map(seq_along(x), function(index) {
-      data[data[[".canreg_index"]] == index, , drop = FALSE] |>
+      result <- data[data[[".canreg_index"]] == index, , drop = FALSE] |>
         select(-any_of(".canreg_index"))
+      if (!quiet) {
+        cli::cli_progress_update(
+          id = progress,
+          set = offset + index,
+          status = paste0(label, ": ", index, "/", length(x))
+        )
+      }
+      result
     })
   }
-  fbswicd_split <- split_result(fbswicd)
-  sitemorp_split <- split_result(sitemorp)
-  pop_split <- split_result(pop)
+  fbswicd_split <- split_result(fbswicd, "Splitting counts", length(x) + 1L)
+  sitemorp_split <- split_result(
+    sitemorp,
+    "Splitting site/morphology",
+    2L * length(x) + 1L
+  )
+  pop_split <- split_result(pop, "Splitting population", 3L * length(x) + 1L)
   exclude_split <- purrr::map(
-    split_result(exclude),
+    split_result(exclude, "Splitting exclusions", 4L * length(x) + 1L),
     structure,
     class = class(exclude)
   )
   result <- purrr::map(seq_along(x), function(index) {
-    structure(
+    registry_result <- structure(
       list(
         regicode = as.character(x[[index]]$regicode),
         fbswicd = fbswicd_split[[index]],
@@ -322,6 +463,14 @@ count_canreg_batch <- function(
       ),
       class = c("fbswicd", "list")
     )
+    if (!quiet) {
+      cli::cli_progress_update(
+        id = progress,
+        set = 5L * length(x) + 1L + index,
+        status = paste0("Assembling registry results: ", index, "/", length(x))
+      )
+    }
+    registry_result
   })
   structure(result, names = names(x), class = c("fbswicds", "list"))
 }
@@ -339,15 +488,88 @@ count_canreg.canreg <- function(
   age_breaks = c(0, 1, seq(5, 85, 5)),
   label_tail = NULL,
   cancer_type = "big",
-  strategy = c("batch", "registry")
+  strategy = c("batch", "registry"),
+  drop_missing_pop = FALSE,
+  quiet = TRUE,
+  by_regicode = FALSE,
+  sum_regicode = TRUE,
+  drop_invalid_pop = FALSE
 ) {
-  regi_num <- rlang::sym("regi_num")
-  format <- cr_clean(
+  if (drop_missing_pop || drop_invalid_pop) {
+    return(count_canreg(
+      x,
+      age_breaks = age_breaks,
+      label_tail = label_tail,
+      cancer_type = cancer_type,
+      strategy = strategy,
+      quiet = quiet,
+      by_regicode = by_regicode,
+      sum_regicode = sum_regicode,
+      drop_missing_pop = drop_missing_pop,
+      drop_invalid_pop = drop_invalid_pop
+    ))
+  }
+  check_drop_missing_pop(drop_missing_pop)
+  check_registry_count_options(by_regicode, sum_regicode)
+  if (by_regicode) {
+    inputs <- counting_sources(
+      structure(list(x), class = c("canregs", "list")),
+      sum_regicode,
+      drop_missing_pop
+    )
+    return(count_canreg(
+      inputs,
+      age_breaks = age_breaks,
+      label_tail = label_tail,
+      cancer_type = cancer_type,
+      strategy = strategy,
+      drop_missing_pop = drop_missing_pop,
+      quiet = quiet
+    ))
+  }
+  if (has_source_components(x)) {
+    sources <- split_registry_sources(x)
+    # The recursive single-source count must not re-enter this branch.
+    sources <- lapply(sources, function(source) {
+      source$POP$regicode <- NULL
+      source
+    })
+    counted <- lapply(
+      sources,
+      count_canreg,
+      age_breaks = age_breaks,
+      label_tail = label_tail,
+      cancer_type = cancer_type,
+      drop_missing_pop = drop_missing_pop,
+      quiet = quiet
+    )
+    return(cr_merge(
+      structure(counted, class = c("fbswicds", "list")),
+      regicode = x$regicode
+    ))
+  }
+  x <- filter_population_years(
     x,
+    c("FBcases", "SWcases"),
+    "POP",
+    drop_missing_pop
+  )
+  regi_num <- rlang::sym("regi_num")
+  format <- purrr::map(
+    x[c("FBcases", "SWcases")],
+    cr_clean,
     age_breaks = age_breaks,
     label_tail = label_tail,
     cancer_type = cancer_type
   )
+  format$POP <- count_population(
+    x,
+    age_breaks,
+    label_tail,
+    cancer_type,
+    quiet = quiet
+  )
+  format$regicode <- x$regicode
   fb <- drop_sex_cancer(
     format$FBcases,
     drop_na = c("year", "sex", "agegrp", "cancer")
@@ -481,7 +703,137 @@ count_canreg.canreg <- function(
     exclude = exclude |> standardize_year_sex()
   )
 
+  if ("regicode" %in% names(x$POP)) {
+    code <- registry_sources(x)
+    for (part in c("fbswicd", "pop", "sitemorp", "exclude")) {
+      res[[part]][["regicode"]] <- rep(code, nrow(res[[part]]))
+      res[[part]] <- res[[part]][c(
+        "regicode",
+        setdiff(names(res[[part]]), "regicode")
+      )]
+    }
+    res$source_regicodes <- code
+  }
+
   attr(res, "class") <- c("fbswicd", class(res))
 
   return(res)
+}
+
+
+count_population <- function(
+  registry,
+  age_breaks,
+  label_tail,
+  cancer_type,
+  quiet = FALSE
+) {
+  if (has_source_components(registry)) {
+    sources <- split_registry_sources(registry)
+    frames <- lapply(
+      sources,
+      count_population,
+      age_breaks = age_breaks,
+      label_tail = label_tail,
+      cancer_type = cancer_type,
+      quiet = quiet
+    )
+    return(
+      dplyr::bind_rows(frames) |>
+        dplyr::group_by(.data$year, .data$sex, .data$agegrp) |>
+        dplyr::summarise(
+          dplyr::across(dplyr::any_of(c("rks", "death")), sum_population),
+          .groups = "drop"
+        )
+    )
+  }
+  pop <- registry$POP
+  clean_population(pop, age_breaks, label_tail, allow_missing_rks = TRUE)
+}
+
+
+check_registry_count_options <- function(by_regicode, sum_regicode) {
+  for (name in c("by_regicode", "sum_regicode")) {
+    value <- get(name)
+    if (!is.logical(value) || length(value) != 1L || is.na(value)) {
+      stop("`", name, "` must be TRUE or FALSE.", call. = FALSE)
+    }
+  }
+}
+
+has_source_components <- function(x) {
+  length(registry_sources(x)) > 1L || !is.null(x$source_regicodes)
+}
+
+counting_sources <- function(x, sum_regicode, drop_missing_pop = FALSE) {
+  pieces <- unlist(lapply(x, split_registry_sources), recursive = FALSE)
+  pieces <- lapply(
+    pieces,
+    filter_population_years,
+    parts = c("FBcases", "SWcases", "SFcases"),
+    population_part = "POP",
+    drop = drop_missing_pop
+  )
+  codes <- vapply(pieces, function(z) z$regicode, character(1))
+  repeated <- unique(codes[duplicated(codes)])
+  if (length(repeated) && !sum_regicode) {
+    locations <- vapply(
+      repeated,
+      function(code) {
+        members <- which(vapply(
+          x,
+          function(z) code %in% registry_sources(z),
+          logical(1)
+        ))
+        paste0(code, " (members: ", paste(members, collapse = ", "), ")")
+      },
+      character(1)
+    )
+    stop(
+      "Repeated source regicode: ",
+      paste(locations, collapse = "; "),
+      ". Set `sum_regicode = TRUE` to add cases and population.",
+      call. = FALSE
+    )
+  }
+  result <- lapply(sort(unique(codes), method = "radix"), function(code) {
+    chunks <- pieces[codes == code]
+    if (length(chunks) == 1L) {
+      return(chunks[[1]])
+    }
+    # Complete each population independently before adding repeated sources.
+    years <- unique(unlist(lapply(chunks, function(z) population_years(z$POP))))
+    populations <- lapply(
+      chunks,
+      complete_merge_population,
+      component = "POP",
+      covered_years = years
+    )
+    pop <- dplyr::bind_rows(populations) |>
+      dplyr::group_by(.data$year, .data$sex, .data$agegrp) |>
+      dplyr::summarise(
+        dplyr::across(dplyr::any_of(c("rks", "death")), sum_population),
+        .groups = "drop"
+      )
+    out <- chunks[[1]]
+    for (part in c("FBcases", "SWcases", "SFcases")) {
+      available <- chunks[vapply(
+        chunks,
+        function(z) is.data.frame(z[[part]]),
+        logical(1)
+      )]
+      if (length(available)) out[[part]] <- cmerge(available, part)
+    }
+    out$POP <- structure(pop, class = unique(c("POP", class(pop))))
+    out
+  })
+  structure(
+    result,
+    names = sort(unique(codes), method = "radix"),
+    class = c("canregs", "list")
+  )
+}
+
+needs_source_counting <- function(x) {
+  has_source_components(x) || "regicode" %in% names(x$POP)
 }

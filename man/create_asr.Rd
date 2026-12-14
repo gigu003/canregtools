@@ -23,7 +23,8 @@ create_asr(
   show_var = FALSE,
   show_se = FALSE,
   show_ci = FALSE,
-  collapse = TRUE
+  collapse = TRUE,
+  drop_missing_pop = FALSE
 )
 
 \method{create_asr}{canregs}(
@@ -41,7 +42,8 @@ create_asr(
   show_var = FALSE,
   show_se = FALSE,
   show_ci = FALSE,
-  collapse = TRUE
+  collapse = TRUE,
+  drop_missing_pop = FALSE
 )
 
 \method{create_asr}{canreg}(
@@ -58,7 +60,8 @@ create_asr(
   show_pop = FALSE,
   show_var = FALSE,
   show_se = FALSE,
-  show_ci = FALSE
+  show_ci = FALSE,
+  drop_missing_pop = FALSE
 )
 
 \method{create_asr}{fbswicds}(
@@ -75,7 +78,8 @@ create_asr(
   show_var = FALSE,
   show_se = FALSE,
   show_ci = FALSE,
-  collapse = TRUE
+  collapse = TRUE,
+  drop_missing_pop = FALSE
 )
 
 \method{create_asr}{fbswicd}(
@@ -91,7 +95,8 @@ create_asr(
   show_pop = FALSE,
   show_var = FALSE,
   show_se = FALSE,
-  show_ci = FALSE
+  show_ci = FALSE,
+  drop_missing_pop = FALSE
 )
 }
 \arguments{
@@ -155,6 +160,11 @@ Standard errors use the same scale as the reported rates.}
 or not.}
 
 \item{collapse}{Logical value whether output result as asr or asrs.}
+
+\item{drop_missing_pop}{Logical. If \code{TRUE}, exclude summary years absent
+from the population table before grouping. The default \code{FALSE} retains
+counts and returns \code{NA} rates. Both modes retain counts with \code{NA} rates
+for years whose population table has incomplete age groups.}
 }
 \value{
 A data frame or tibble contains the age standard rates and CIs.
@@ -162,6 +172,8 @@ The \code{cumur} column gives the cumulative incidence or mortality rate for
 ages 0--74 as a percentage. It is 100 times the sum of age-specific
 rates (count divided by population) weighted by the width in years of
 each age group through 70--74.
+The \code{event} attribute records the count variable (\code{fbs} or \code{sws}) and is
+retained through batch calculations and \code{\link[=cr_merge]{cr_merge()}}.
 }
 \description{
 \code{create_asr()} calculate age-standardized rates (ASRs) from object with
@@ -190,6 +202,14 @@ are interpreted as zero counts and completed from matching population
 age groups. Entirely absent strata are not inferred. Supplied missing,
 non-finite, or negative counts cause an error; population rows are never
 invented or filled with zero.
+Empty summary input causes an error identifying the registry. Batch
+calculations skip empty registries with a warning listing their codes.
+Summary years absent from the population table follow \code{drop_missing_pop}.
+Warnings identify the affected registry and years when grouped by year.
+Within retained years, incomplete or non-positive age-group population
+produces \code{NA} rates, variances, standard errors, confidence limits and
+population totals for affected strata. Case counts are retained. When
+pooling years, any incomplete contributing year makes the pooled rates \code{NA}.
 }
 \examples{
 data("canregs")

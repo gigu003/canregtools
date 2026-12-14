@@ -13,6 +13,14 @@
 #' @template mp_decimal
 #' @param show_pop Logical value whether output population or not.
 #' @param collapse Logical value whether output result as age_rate or age_rates.
+#' @param drop_missing_pop Logical. If `TRUE`, exclude years absent from the
+#'   population table before grouping. The default `FALSE` retains their counts
+#'   with missing rates. Years with incomplete age-group population remain,
+#'   with all population-dependent rates returned as `NA`. Coverage is checked
+#'   within original years before pooling, using the same rules as
+#'   [create_asr()] and [create_quality()].
+#'   When pooling years, retaining a year absent from the population table
+#'   makes the pooled rates `NA`.
 #' @return A data frame of age-specific rates.
 #' @details For summary input, existing `sex = "0"` rows are retained once.
 #'   Missing overall rows are computed from available male/female rows at each
@@ -38,8 +46,10 @@ create_age_rate <- function(
   mp = 100000,
   decimal = 6,
   show_pop = FALSE,
-  collapse = TRUE
+  collapse = TRUE,
+  drop_missing_pop = FALSE
 ) {
+  check_drop_missing_pop(drop_missing_pop)
   UseMethod("create_age_rate", x)
 }
 
@@ -53,11 +63,16 @@ create_age_rate <- function(
 create_age_rate.canreg <- function(
   x,
   ...,
-  cancer_type = "big"
+  cancer_type = "big",
+  drop_missing_pop = FALSE
 ) {
   structure(
-    count_canreg(x, cancer_type = cancer_type) |>
-      create_age_rate(...),
+    count_canreg(
+      x,
+      cancer_type = cancer_type,
+      drop_missing_pop = drop_missing_pop
+    ) |>
+      create_age_rate(..., drop_missing_pop = drop_missing_pop),
     class = c("age_rate", "tbl_df", "tbl", "data.frame")
   )
 }
@@ -72,10 +87,19 @@ create_age_rate.canregs <- function(
   x,
   ...,
   cancer_type = "big",
-  collapse = TRUE
+  collapse = TRUE,
+  drop_missing_pop = FALSE
 ) {
-  count_canreg(x, cancer_type = cancer_type) |>
-    create_age_rate(..., collapse = collapse)
+  count_canreg(
+    x,
+    cancer_type = cancer_type,
+    drop_missing_pop = drop_missing_pop
+  ) |>
+    create_age_rate(
+      ...,
+      collapse = collapse,
+      drop_missing_pop = drop_missing_pop
+    )
 }
 
 #' @method create_age_rate fbswicds
@@ -93,9 +117,11 @@ create_age_rate.fbswicds <- function(
   mp = 100000,
   decimal = 6,
   show_pop = FALSE,
-  collapse = TRUE
+  collapse = TRUE,
+  drop_missing_pop = FALSE
 ) {
-  res <- purrr::map(
+  check_drop_missing_pop(drop_missing_pop)
+  res <- collect_population_warnings(purrr::map(
     x,
     create_age_rate,
     ...,
@@ -104,8 +130,9 @@ create_age_rate.fbswicds <- function(
     mp = mp,
     decimal = decimal,
     show_pop = show_pop,
+    drop_missing_pop = drop_missing_pop,
     .progress = "Calculating age rate #"
-  )
+  ))
   class(res) <- c("age_rates", "list")
   if (collapse) {
     return(cr_merge(res))
@@ -128,8 +155,16 @@ create_age_rate.fbswicd <- function(
   format = "long",
   mp = 100000,
   decimal = 6,
-  show_pop = FALSE
+  show_pop = FALSE,
+  drop_missing_pop = FALSE
 ) {
+  check_drop_missing_pop(drop_missing_pop)
+  x <- filter_population_years(
+    x,
+    c("fbswicd", "sitemorp", "exclude"),
+    "pop",
+    drop_missing_pop
+  )
   event <- rlang::sym(event)
   rks <- rlang::sym("rks")
   agegrp <- rlang::sym("agegrp")
@@ -137,7 +172,6 @@ create_age_rate.fbswicd <- function(
   sex <- rlang::sym("sex")
   cases <- rlang::sym("cases")
   rate <- rlang::sym("rate")
-  death <- rlang::sym("death")
 
   # Deal with population data
   gvars <- rlang::enquos(...) |>
@@ -146,18 +180,17 @@ create_age_rate.fbswicd <- function(
   if ("sex" %nin% gvars) {
     gvars <- c(gvars, "sex")
   }
-  gvars2 <- dplyr::setdiff(gvars, c("cancer", "agegrp"))
 
-  fbsw <- pre_deal_fbswicd(x, ...)
-  pop_modi <- pre_deal_pop(x, ...)
-
-  output <- fbsw |>
-    group_by(!!!rlang::syms(gvars), !!agegrp) |>
-    reframe(across(!!event, sum)) |>
-    left_join(pop_modi, by = c(gvars2, "agegrp")) |>
+  prepared <- prepare_summary_data(x, gvars, rlang::as_name(event))
+  output <- prepared$data |>
+    select(-any_of(c(".valid_pop", "death"))) |>
     mutate(
       !!cases := !!event,
-      !!rate := round(!!event / !!rks * mp, decimal)
+      !!rate := ifelse(
+        is.finite(!!rks) & !!rks > 0,
+        round(!!event / !!rks * mp, decimal),
+        NA_real_
+      )
     ) |>
     select(-!!event)
 
@@ -169,13 +202,13 @@ create_age_rate.fbswicd <- function(
   } else if (format == "wide") {
     output <- output |>
       mutate(!!agegrp2 := as.numeric(!!agegrp)) |>
-      select(-any_of(c(rlang::as_name(agegrp), "death"))) |>
+      select(-all_of(rlang::as_name(agegrp))) |>
       rename(f = cases, r = rate, p = rks) |>
       pivot_wider(
         names_from = !!agegrp2,
         names_sep = "",
         values_from = c("f", "p", "r"),
-        values_fill = 0
+        values_fill = list(f = 0, p = NA_real_, r = NA_real_)
       )
 
     output <- output |>

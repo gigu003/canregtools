@@ -31,7 +31,7 @@ test_that("as_fbswicd distinguishes omitted and explicitly empty components", {
   expect_named(result, c("regicode", "fbswicd", "pop"))
   pair <- structure(list(A = result, B = result), class = c("fbswicds", "list"))
   merged <- cr_merge(pair)
-  expect_named(merged, c("regicode", "fbswicd", "pop"))
+  expect_named(merged, c("regicode", "fbswicd", "pop", "source_regicodes"))
 
   empty_sitemorp <- x$sitemorp[FALSE, ]
   empty_exclude <- x$exclude[FALSE, ]
@@ -59,7 +59,7 @@ test_that("as_fbswicd requires only fbs among statistic columns", {
 
   pair <- structure(list(A = result, B = result), class = c("fbswicds", "list"))
   merged <- cr_merge(pair)
-  expect_setequal(names(merged$fbswicd), keys)
+  expect_setequal(names(merged$fbswicd), c("regicode", keys))
   expect_equal(sum(merged$fbswicd$fbs), 2 * sum(result$fbswicd$fbs))
 })
 

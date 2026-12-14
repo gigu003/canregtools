@@ -8,7 +8,7 @@
 \description{
 \if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
 
-Provides tools for working with Population-Based Cancer Registry (PBCR) data, including cleaning, restructuring, classification, summary tabulation, rate estimation, age-standardization, quality assessment, visualization, and report preparation. It supports routine cancer registry workflows based on standardized CanReg-style data structures and helps make registry analyses more reproducible and consistent.
+Provides tools for working with Population-Based Cancer Registry (PBCR) data, including cleaning, restructuring, classification, summary tabulation, rate estimation, age-standardization, and quality assessment. It supports routine cancer registry workflows based on standardized CanReg-style data structures and helps make registry analyses more reproducible and consistent.
 }
 \seealso{
 Useful links:

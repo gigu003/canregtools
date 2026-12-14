@@ -7,7 +7,8 @@
 is_valid_canreg(x)
 }
 \arguments{
-\item{x}{A \code{canreg} or \code{canregs} object, or a \code{canreg_validation} result.}
+\item{x}{A \code{canreg} or \code{canregs} object, a \code{canreg_check} list returned by
+\code{\link[=check_canregs]{check_canregs()}}, or a \code{canreg_validation} result.}
 }
 \value{
 A single logical value. Warnings do not make a result invalid.

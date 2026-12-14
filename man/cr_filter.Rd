@@ -12,23 +12,91 @@
 \alias{cr_filter.default}
 \title{Filter rows from canregtools objects}
 \usage{
-cr_filter(.data, ..., drop = c("none"), part = "all")
+cr_filter(
+  .data,
+  ...,
+  drop = c("none"),
+  part = "all",
+  drop_missing_pop = FALSE,
+  drop_invalid_pop = FALSE,
+  years = NULL
+)
 
-\method{cr_filter}{canregs}(.data, ..., drop = c("none"), part = "all")
+\method{cr_filter}{canregs}(
+  .data,
+  ...,
+  drop = c("none"),
+  part = "all",
+  drop_missing_pop = FALSE,
+  drop_invalid_pop = FALSE,
+  years = NULL
+)
 
-\method{cr_filter}{canreg}(.data, ..., drop = c("none"), part = "all")
+\method{cr_filter}{canreg}(
+  .data,
+  ...,
+  drop = c("none"),
+  part = "all",
+  drop_missing_pop = FALSE,
+  drop_invalid_pop = FALSE,
+  years = NULL
+)
 
-\method{cr_filter}{fbswicds}(.data, ..., drop = c("none"), part = "all")
+\method{cr_filter}{fbswicds}(
+  .data,
+  ...,
+  drop = c("none"),
+  part = "all",
+  drop_missing_pop = FALSE,
+  drop_invalid_pop = FALSE,
+  years = NULL
+)
 
-\method{cr_filter}{fbswicd}(.data, ..., drop = c("none"), part = "all")
+\method{cr_filter}{fbswicd}(
+  .data,
+  ...,
+  drop = c("none"),
+  part = "all",
+  drop_missing_pop = FALSE,
+  drop_invalid_pop = FALSE,
+  years = NULL
+)
 
-\method{cr_filter}{asrs}(.data, ..., drop = c("none"))
+\method{cr_filter}{asrs}(
+  .data,
+  ...,
+  drop = c("none"),
+  drop_missing_pop = FALSE,
+  drop_invalid_pop = FALSE,
+  years = NULL
+)
 
-\method{cr_filter}{age_rates}(.data, ..., drop = c("none"))
+\method{cr_filter}{age_rates}(
+  .data,
+  ...,
+  drop = c("none"),
+  drop_missing_pop = FALSE,
+  drop_invalid_pop = FALSE,
+  years = NULL
+)
 
-\method{cr_filter}{qualities}(.data, ..., drop = c("none"))
+\method{cr_filter}{qualities}(
+  .data,
+  ...,
+  drop = c("none"),
+  drop_missing_pop = FALSE,
+  drop_invalid_pop = FALSE,
+  years = NULL
+)
 
-\method{cr_filter}{default}(.data, ..., drop = c("none"))
+\method{cr_filter}{default}(
+  .data,
+  ...,
+  drop = c("none"),
+  drop_missing_pop = FALSE,
+  drop_invalid_pop = FALSE,
+  years = NULL
+)
 }
 \arguments{
 \item{.data}{An object with class of \code{canreg}, \code{canregs}, \code{fbswicd},
@@ -48,9 +116,38 @@ categories when a selected component has a \code{cancer} column.}
 
 \item{part}{A character vector specifying which components of \code{.data} to
 filter. For \code{canreg} objects, use one or more of \code{"FBcases"}, \code{"SWcases"},
-or \code{"POP"}. For \code{fbswicd} objects, use one or more of \code{"fbswicd"},
+\code{"SFcases"}, \code{"SF"}, or \code{"POP"}. For \code{fbswicd} objects, use one or more of \code{"fbswicd"},
 \code{"sitemorp"}, \code{"pop"}, or \code{"exclude"}. Use \code{"all"} to filter all available
 components.}
+
+\item{drop_missing_pop}{Logical. The default \code{FALSE} keeps years absent
+from the population table. If \code{TRUE}, after applying other conditions,
+filter selected case/summary components to the years in the resulting
+\code{POP} or \code{pop} table of each registry. \code{part} controls affected components.
+Use incidence year for \code{FBcases}, \code{SFcases} and \code{SF}, and death year for
+\code{SWcases}. Source dates \code{inciden} and \code{deathda} take precedence over an
+existing \code{year} column for population coverage, matching \code{\link[=count_canreg]{count_canreg()}}.
+A \code{year} column is used when the relevant source date is unavailable.
+Rows with missing years are excluded. An empty population table removes
+all selected case/summary rows. Years with incomplete age groups remain.}
+
+\item{drop_invalid_pop}{Logical, default \code{FALSE}. After other filters,
+remove entire years with absent, incomplete, non-finite, or non-positive
+age-specific population. Raw population must have a complete standard
+18- or 19-age-group schedule for each sex. Counted population is checked
+against its declared age levels. If male or female rows are present, both
+sexes are required. All year-bearing components are filtered, regardless
+of \code{part}, to keep cases and denominators aligned. Years absent from the
+population table are also removed. Other invalid population schemas error.}
+
+\item{years}{Optional calendar-year vector applied to every registry, or a
+uniquely named list of year vectors keyed by \code{regicode}. Registries absent
+from the list are unchanged by this argument. An empty vector removes all
+years for the matching registry. Applied before \code{...} and population
+checks, only to components selected by \code{part}. Source incidence/death dates
+take precedence over existing year columns. Only single calendar years
+are supported, not pooled period labels. Supported for \code{canreg(s)} and
+\code{fbswicd(s)} objects. Additional expressions are combined with this filter.}
 }
 \value{
 An object of the same class as \code{.data} (\code{canreg} or \code{canregs}) with
@@ -59,4 +156,14 @@ order are preserved.
 }
 \description{
 Filter rows from canregtools objects
+}
+\examples{
+# Apply the same years to every registry
+cr_filter(canregs, years = 2020:2021)
+# Apply different years by registry code; unlisted registries are retained
+cr_filter(canregs, years = list("410103" = 2020:2021, "410307" = 2021))
+# Remove whole years with unusable age-specific population before ASR
+filtered <- cr_filter(canregs, drop_invalid_pop = TRUE)
+counts <- count_canreg(filtered)
+create_asr(counts, year, sex, cancer)
 }

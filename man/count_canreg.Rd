@@ -11,17 +11,36 @@ count_canreg(
   age_breaks = c(0, 1, seq(5, 85, 5)),
   label_tail = NULL,
   cancer_type = "big",
-  strategy = c("batch", "registry")
+  strategy = c("batch", "registry"),
+  drop_missing_pop = FALSE,
+  quiet = TRUE,
+  by_regicode = FALSE,
+  sum_regicode = TRUE,
+  drop_invalid_pop = FALSE
 )
 
-\method{count_canreg}{canregs}(x, ..., strategy = c("batch", "registry"))
+\method{count_canreg}{canregs}(
+  x,
+  ...,
+  strategy = c("batch", "registry"),
+  drop_missing_pop = FALSE,
+  quiet = TRUE,
+  by_regicode = FALSE,
+  sum_regicode = TRUE,
+  drop_invalid_pop = FALSE
+)
 
 \method{count_canreg}{canreg}(
   x,
   age_breaks = c(0, 1, seq(5, 85, 5)),
   label_tail = NULL,
   cancer_type = "big",
-  strategy = c("batch", "registry")
+  strategy = c("batch", "registry"),
+  drop_missing_pop = FALSE,
+  quiet = TRUE,
+  by_regicode = FALSE,
+  sum_regicode = TRUE,
+  drop_invalid_pop = FALSE
 )
 }
 \arguments{
@@ -50,6 +69,29 @@ input data is a vector of ICD-10 codes, or object with class of
 "batch", cleans and aggregates all registry case tables together.
 Use "registry" for the original one-registry-at-a-time path.}
 
+\item{drop_missing_pop}{Logical. If \code{TRUE}, exclude years absent from each
+registry's population table from all summary components. The default
+\code{FALSE} retains their counts. Years with incomplete age-group population
+remain in either mode.}
+
+\item{quiet}{Logical. Defaults to \code{TRUE} to suppress progress and messages.
+Set to \code{FALSE} to display progress. Warnings and errors are retained.}
+
+\item{by_regicode}{Logical. If \code{TRUE}, split source registries inside every
+input member and return a flat \code{fbswicds} list named by source code.
+The default \code{FALSE} retains the input object's counting units.}
+
+\item{sum_regicode}{Logical. With \code{by_regicode = TRUE}, sum repeated sources
+across members by default. \code{FALSE} errors on repeated source codes.
+Summation adds cases and population without deduplicating records.
+Ignored when \code{by_regicode = FALSE}.}
+
+\item{drop_invalid_pop}{Logical. Default \code{FALSE}. If \code{TRUE}, remove whole
+source-registry years with absent population, incomplete or duplicate
+standard age schedules, incomplete sex coverage, or missing, non-finite
+or non-positive \code{rks}. Filtering precedes counting and source summation.
+Exclusions are reported in one warning grouped by reason and year.}
+
 \item{...}{Additional arguments passed to the method for individual
 \code{canreg} objects.}
 }
@@ -62,6 +104,19 @@ population-based cancer registry data. It supports both single (\code{canreg})
 and multiple (\code{canregs}) registry objects. The function aggregates cancer
 cases by age group and classifies cancer types using standardized coding
 systems.
+}
+\details{
+Missing population counts (\code{rks}, including blank values) are
+retained without emitting per-record diagnostic messages. Case counting
+continues and affected population groups retain \code{NA}, including after age
+aggregation or interpolation. Other invalid population counts still error.
+Missing rows in a standard population age schedule are completed with
+\code{NA} population counts so case counting can continue.
+If input population contains \code{regicode}, source codes are retained in
+summary, population, and site/morphology tables. A single \code{canreg} still
+returns one \code{fbswicd}; use \code{regicode} as a grouping variable in rate and
+quality calculations to obtain source-specific results. Omitting it pools
+sources at calculation time. \code{by_regicode = TRUE} instead returns a list.
 }
 \examples{
 data("canregs")

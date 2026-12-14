@@ -42,12 +42,18 @@
 #' @param show_ci Logical value whether output confidence(lower or upper bound)
 #'   or not.
 #' @param collapse Logical value whether output result as asr or asrs.
+#' @param drop_missing_pop Logical. If `TRUE`, exclude summary years absent
+#'   from the population table before grouping. The default `FALSE` retains
+#'   counts and returns `NA` rates. Both modes retain counts with `NA` rates
+#'   for years whose population table has incomplete age groups.
 #'
 #' @return A data frame or tibble contains the age standard rates and CIs.
 #'   The `cumur` column gives the cumulative incidence or mortality rate for
 #'   ages 0--74 as a percentage. It is 100 times the sum of age-specific
 #'   rates (count divided by population) weighted by the width in years of
 #'   each age group through 70--74.
+#'   The `event` attribute records the count variable (`fbs` or `sws`) and is
+#'   retained through batch calculations and [cr_merge()].
 #' @details For summary input, existing `sex = "0"` rows are retained once.
 #'   Missing overall rows are computed from available male/female rows at each
 #'   original stratum before grouping. If an overall row and both sex-specific
@@ -58,6 +64,14 @@
 #'   age groups. Entirely absent strata are not inferred. Supplied missing,
 #'   non-finite, or negative counts cause an error; population rows are never
 #'   invented or filled with zero.
+#'   Empty summary input causes an error identifying the registry. Batch
+#'   calculations skip empty registries with a warning listing their codes.
+#'   Summary years absent from the population table follow `drop_missing_pop`.
+#'   Warnings identify the affected registry and years when grouped by year.
+#'   Within retained years, incomplete or non-positive age-group population
+#'   produces `NA` rates, variances, standard errors, confidence limits and
+#'   population totals for affected strata. Case counts are retained. When
+#'   pooling years, any incomplete contributing year makes the pooled rates `NA`.
 #' @export
 #'
 #' @seealso \code{\link{ageadjust}} for age-adjusted rate calculations.
@@ -83,8 +97,10 @@ create_asr <- function(
   show_var = FALSE,
   show_se = FALSE,
   show_ci = FALSE,
-  collapse = TRUE
+  collapse = TRUE,
+  drop_missing_pop = FALSE
 ) {
+  check_drop_missing_pop(drop_missing_pop)
   UseMethod("create_asr", x)
 }
 
@@ -110,7 +126,8 @@ create_asr.canregs <- function(
   show_var = FALSE,
   show_se = FALSE,
   show_ci = FALSE,
-  collapse = TRUE
+  collapse = TRUE,
+  drop_missing_pop = FALSE
 ) {
   data__ <- if (is.null(age_breaks)) {
     count_canreg(x, cancer_type = cancer_type)
@@ -131,6 +148,7 @@ create_asr.canregs <- function(
     show_var = show_var,
     show_se = show_se,
     show_ci = show_ci,
+    drop_missing_pop = drop_missing_pop,
     collapse = collapse
   )
   return(res)
@@ -206,7 +224,8 @@ create_asr.canreg <- function(
   show_pop = FALSE,
   show_var = FALSE,
   show_se = FALSE,
-  show_ci = FALSE
+  show_ci = FALSE,
+  drop_missing_pop = FALSE
 ) {
   data__ <- if (is.null(age_breaks)) {
     count_canreg(x, cancer_type = cancer_type)
@@ -226,7 +245,8 @@ create_asr.canreg <- function(
     show_pop = show_pop,
     show_var = show_var,
     show_se = show_se,
-    show_ci = show_ci
+    show_ci = show_ci,
+    drop_missing_pop = drop_missing_pop
   )
   return(res)
 }
@@ -254,7 +274,8 @@ create_asr.fbswicds <- function(
   show_var = FALSE,
   show_se = FALSE,
   show_ci = FALSE,
-  collapse = TRUE
+  collapse = TRUE,
+  drop_missing_pop = FALSE
 ) {
   group_var <- rlang::enquos(...)
   registry_ids <- names(x)
@@ -262,7 +283,9 @@ create_asr.fbswicds <- function(
     registry_ids <- purrr::map_chr(x, ~ as.character(.x$regicode))
   }
   skipped <- character()
-  res <- purrr::map2(
+  population_errors <- character()
+  empty <- character()
+  res <- collect_population_warnings(purrr::map2(
     x,
     registry_ids,
     function(data, registry_id) {
@@ -280,32 +303,58 @@ create_asr.fbswicds <- function(
           show_pop = show_pop,
           show_var = show_var,
           show_se = show_se,
-          show_ci = show_ci
+          show_ci = show_ci,
+          drop_missing_pop = drop_missing_pop
         ),
+        canregtools_asr_empty_error = function(error) {
+          empty <<- c(empty, registry_id)
+          NULL
+        },
         canregtools_asr_population_error = function(error) {
           skipped <<- c(skipped, registry_id)
+          population_errors <<- c(population_errors, conditionMessage(error))
           NULL
         }
       )
     },
     .progress = "Calculating asr #"
-  )
+  ))
+  if (length(empty) > 0L) {
+    warning(
+      "Skipping registries without summary strata for ASR: ",
+      paste(empty, collapse = ", "),
+      ".",
+      call. = FALSE
+    )
+  }
   if (length(skipped) > 0L) {
     warning(
-      "Skipping registries without positive ASR population denominators: ",
+      "Skipping registries without population-covered summary years for ASR: ",
       paste(skipped, collapse = ", "),
-      ".",
+      ".\n",
+      paste(unique(population_errors), collapse = "\n"),
       call. = FALSE
     )
   }
   res <- purrr::compact(res)
   if (length(res) == 0L) {
     stop(
-      "No registry has valid positive population denominators for ASR.",
+      "No registry has summary strata with valid positive population denominators for ASR.",
+      "\n",
+      paste(
+        c(
+          if (length(empty) > 0L) {
+            paste0("No summary strata: ", paste(empty, collapse = ", "), ".")
+          },
+          unique(population_errors)
+        ),
+        collapse = "\n"
+      ),
       call. = FALSE
     )
   }
   class(res) <- c("asrs", "list")
+  attr(res, "event") <- event
   if (collapse) {
     res <- cr_merge(res)
   }
@@ -334,7 +383,8 @@ create_asr.fbswicd <- function(
   show_pop = FALSE,
   show_var = FALSE,
   show_se = FALSE,
-  show_ci = FALSE
+  show_ci = FALSE,
+  drop_missing_pop = FALSE
 ) {
   if (!check_group_vars(x, ..., quiet = FALSE)) {
     stop("group vars not supported.")
@@ -344,8 +394,8 @@ create_asr.fbswicd <- function(
   agegrp <- rlang::sym("agegrp")
   pop <- rlang::sym("rks")
   std_names <- std
-  stdvar1 <- rlang::sym(std_names[1])
   std_method <- match.arg(std_method)
+  check_drop_missing_pop(drop_missing_pop)
 
   group_var <- rlang::enquos(...)
   gvars <- purrr::map_chr(group_var, rlang::as_name)
@@ -358,17 +408,34 @@ create_asr.fbswicd <- function(
   gvars2 <- dplyr::setdiff(gvars, "cancer")
   group_var2 <- rlang::syms(gvars2)
 
-  # Deal with population data
-  pop_modi <- pre_deal_pop(x, ...)
-  # Deal with combine sites.
-  fbswicd <- pre_deal_fbswicd(x, ...)
+  original_rows <- nrow(x$fbswicd)
+  x <- filter_population_years(
+    x,
+    c("fbswicd", "sitemorp", "exclude"),
+    "pop",
+    drop_missing_pop
+  )
+  if (drop_missing_pop && original_rows > 0L && nrow(x$fbswicd) == 0L) {
+    rlang::abort(
+      paste0(
+        "Registry ",
+        x$regicode,
+        " has no summary years covered by its population table."
+      ),
+      class = "canregtools_asr_population_error"
+    )
+  }
+  prepared <- prepare_summary_data(x, gvars, rlang::as_name(event))
+  if (nrow(prepared$data) == 0L) {
+    rlang::abort(
+      paste0("Registry ", x$regicode, " has no summary strata for ASR."),
+      class = "canregtools_asr_empty_error"
+    )
+  }
 
   # Align standard-population weights with the input age groups.
-  age_levels <- levels(fbswicd$agegrp)
-  if (is.null(age_levels)) {
-    age_levels <- unique(as.character(fbswicd$agegrp))
-  }
-  age_breaks <- asr_age_breaks(fbswicd$agegrp, age_breaks)
+  age_levels <- prepared$age_levels
+  age_breaks <- asr_age_breaks(prepared$data$agegrp, age_breaks)
   five_year_groups <- asr_has_five_year_groups(age_breaks)
   if (!five_year_groups) {
     warning(
@@ -386,67 +453,21 @@ create_asr.fbswicd <- function(
     )
   }
 
-  # Performing grouping, summarization, and distinct operations for 'fbswicd'
-  data_pre <- fbswicd |>
-    group_by(!!!group_var, !!agegrp) |>
-    reframe(across(c(!!event), ~ sum(.x, na.rm = TRUE))) |>
-    left_join(pop_modi, by = c(gvars2, "agegrp")) |>
-    left_join(std_pop, by = c("agegrp")) |>
-    filter(!is.na(!!agegrp))
-
-  if (nrow(data_pre) > 0L) {
-    pop_values <- data_pre[[rlang::as_name(pop)]]
-    invalid_pop <- if (!is.numeric(pop_values)) {
-      rep(TRUE, nrow(data_pre))
-    } else {
-      !is.finite(pop_values) | pop_values <= 0
-    }
-    if (any(invalid_pop)) {
-      key_columns <- intersect(c(gvars, "agegrp"), names(data_pre))
-      bad_keys <- data_pre[invalid_pop, key_columns, drop = FALSE]
-      bad_detail <- paste(
-        vapply(
-          seq_len(nrow(bad_keys)),
-          function(index) {
-            paste(
-              paste(
-                names(bad_keys),
-                as.character(bad_keys[index, ]),
-                sep = "="
-              ),
-              collapse = ", "
-            )
-          },
-          character(1)
-        ),
-        collapse = "; "
-      )
-      rlang::abort(
-        paste0(
-          "Registry ",
-          as.character(x$regicode),
-          " has missing or non-positive population denominators for ASR: ",
-          bad_detail,
-          "."
-        ),
-        class = "canregtools_asr_population_error"
-      )
-    }
-  }
-
-  coverage <- data_pre |>
-    group_by(!!!group_var) |>
-    dplyr::summarise(.age_count = dplyr::n_distinct(!!agegrp), .groups = "drop")
-  if (any(coverage$.age_count != length(age_levels))) {
-    rlang::abort(
-      paste0(
-        "Registry ",
-        x$regicode,
-        " does not cover every declared age group; missing population age-group rows cannot be treated as zero."
-      ),
-      class = "canregtools_asr_population_error"
+  data_pre <- left_join(prepared$data, std_pop, by = "agegrp")
+  invalid_strata <- prepared$invalid
+  missing_model <- as.list(stats::setNames(
+    rep(NA_real_, 8L),
+    c(
+      "cr",
+      "cr_var",
+      "cr_lci",
+      "cr_uci",
+      "asr",
+      "asr_var",
+      "asr_lci",
+      "asr_uci"
     )
-  }
+  ))
 
   # calculate age standardized rate.
   res <- data_pre |>
@@ -454,13 +475,16 @@ create_asr.fbswicd <- function(
     reframe(
       across(
         !!event,
-        list(no_cases = ~ sum(.x, na.rm = TRUE), pop = ~ sum(!!pop)),
+        list(
+          no_cases = ~ sum(.x, na.rm = TRUE),
+          pop = ~ if (all(.data$.valid_pop)) sum(!!pop) else NA_real_
+        ),
         .names = "{.fn}"
       ),
       across(
         all_of(std_names),
         list(
-          truncr = ~ if (five_year_groups) {
+          truncr = ~ if (five_year_groups && all(.data$.valid_pop)) {
             truncrate(
               !!event,
               !!pop,
@@ -477,10 +501,18 @@ create_asr.fbswicd <- function(
       ),
       across(
         all_of(std_names),
-        list(model = ~ list(ageadjust(!!event, !!pop, stdpop = .x, mp = mp))),
+        list(
+          model = ~ list(
+            if (all(.data$.valid_pop)) {
+              ageadjust(!!event, !!pop, stdpop = .x, mp = mp)
+            } else {
+              missing_model
+            }
+          )
+        ),
         .names = "{.col}"
       ),
-      cumur = if (five_year_groups) {
+      cumur = if (five_year_groups && all(.data$.valid_pop)) {
         cumrate(
           !!event,
           !!pop,
@@ -537,10 +569,6 @@ create_asr.fbswicd <- function(
         starts_with(c("asr", "cr", "cumur", "truncr")) &
           !contains("var"),
         ~ round(.x, digits = decimal)
-      ),
-      across(
-        where(is.numeric) & !starts_with(c("cumur", "truncr")),
-        ~ cr_replace_na(.x)
       )
     ) |>
     select(c(
@@ -581,6 +609,12 @@ create_asr.fbswicd <- function(
   # Deal with group vars
   res <- post_vars(res) |>
     post_sex_specific_cancer() |>
+    left_join(mutate(invalid_strata, .missing_pop = TRUE), by = gvars2) |>
+    mutate(across(
+      starts_with(c("cr", "asr", "truncr", "cumur")),
+      ~ replace(.x, .data$.missing_pop %in% TRUE, NA_real_)
+    )) |>
+    select(-all_of(".missing_pop")) |>
     arrange(!!!rlang::syms(c("year", "sex", "cancer")))
   # add rank and proportion
   if ("cancer" %in% gvars) {
@@ -607,7 +641,29 @@ create_asr.fbswicd <- function(
   }
 
   # Adding class attributes to the result
+  res <- dplyr::ungroup(res)
   attr(res, "class") <- c("asr", "tbl_df", "tbl", "data.frame")
+  attr(res, "event") <- rlang::as_name(event)
 
   return(res)
+}
+
+asr_event <- function(x) {
+  if (!inherits(x, "asrs")) {
+    return(attr(x, "event"))
+  }
+  events <- unique(vapply(
+    x,
+    function(item) {
+      attr(item, "event") %||% NA_character_
+    },
+    character(1)
+  ))
+  if (length(events[!is.na(events)]) > 1L) {
+    stop(
+      "Cannot merge incidence and mortality ASR results together.",
+      call. = FALSE
+    )
+  }
+  if (length(events) == 1L && !is.na(events)) events else NULL
 }

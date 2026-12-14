@@ -1,3 +1,23 @@
+test_that("case cleaning preserves year and age groups for repeated dates", {
+  births <- as.Date(c("2000-02-29", "2000-02-29", NA, "2021-01-01"))
+  events <- as.Date(c("2020-02-28", "2020-02-29", "2020-02-29", NA))
+  for (part in c("FBcases", "SWcases")) {
+    cases <- canregs[[1]][[part]][1:4, ]
+    cases$birthda <- births
+    cases[[if (part == "FBcases") "inciden" else "deathda"]] <- events
+    cleaned <- cr_clean(cases)
+    expect_identical(cleaned$year, c("2020", "2020", "2020", NA_character_))
+    expect_identical(
+      cleaned$agegrp,
+      cutage(
+        c(19, 20, NA, NA),
+        method = "interval",
+        breaks = c(0, 1, seq(5, 85, 5))
+      )
+    )
+  }
+})
+
 test_that("population cleaning is order invariant and conserves counts", {
   p <- canregs[[1]]$POP
   p$rks <- p$rks + 0.25

@@ -43,7 +43,7 @@ test_that("create_quality preserves undefined values for zero denominators", {
   fbsw <- fbsws[[1]]
   fbsw$pop$rks <- 0L
 
-  qua <- create_quality(fbsw, year, sex)
+  qua <- suppressWarnings(create_quality(fbsw, year, sex))
 
   expect_true(all(is.na(qua$inci)))
   expect_true(all(is.na(qua$mort)))

@@ -14,6 +14,7 @@ reference:
   - cr_combine
   - cr_filter
   - cr_merge
+  - cr_split
   - cr_map
   - cr_reframe
   - cr_rename
@@ -25,10 +26,10 @@ reference:
   contents:
   - validate_cases
   - validate_population
+  - check_canregs
   - validate_canreg
   - validate_fbswicd
   - is_valid_canreg
-  - validate_canreg_report
 - title: Age splitting and rates
   contents:
   - calc_age
@@ -69,15 +70,6 @@ reference:
   - tidy_age
   - tidy_sex
   - tidy_var
-- title: Reports and visualization
-  contents:
-  - create_canreg_report_data
-  - create_report
-  - new_canreg_report
-  - draw_barchart
-  - draw_dumbbell
-  - draw_linechart
-  - draw_pyramid
 - title: Dictionaries and utilities
   contents:
   - del_dict_files

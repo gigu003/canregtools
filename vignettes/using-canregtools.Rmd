@@ -26,7 +26,7 @@ registry <- canregs[[1]]
 `canregtools` is organised around a practical population-based cancer registry
 workflow. It helps users move from registry files or data frames to
 standardised case records, age-grouped cancer counts, rates, data-quality
-indicators, and analysis-ready reports.
+indicators, and statistical comparisons.
 
 The package uses two main object types. A `canreg` object keeps the registry at
 the record level. An `fbswicd` object keeps the same registry after cases have
@@ -136,17 +136,48 @@ possible to select registries by the number or range of available population
 years:
 
 ```{r cr-select-filter, eval=FALSE}
-selected <- cr_select(canregs, pop_n_years == 3)
+selected <- cr_select(canregs, n_pop_years == 3)
 selected <- cr_select(
   canregs,
   all(pop_years %in% as.character(2018:2022))
 )
 ```
 
-The `index` argument can also select by registry names, positions, or a logical
-vector. For example, `cr_select(canregs, index = c("410103", "410307"))`
-keeps only the named elements. For a summary collection, conditions can refer
-to summary indicators such as `inci` or `mv`.
+The `subset` argument selects by list names, positions, or a logical vector.
+For example, `cr_select(canregs, subset = c("410103", "410307"))` keeps
+those named elements. `exclude` instead matches registry codes. The legacy
+`index` argument remains an alias for `subset`.
+
+Use `years` to restrict metric calculations, and `by_year = TRUE` to evaluate
+metrics separately for each year. `year_rule = "all"` requires every evaluated
+year to satisfy all metric conditions; `"any"` requires at least one year to
+satisfy all conditions together. Missing requested years fail. The legacy
+`year_match` argument remains an alias for `year_rule`.
+
+```{r cr-select-years, eval=FALSE}
+selected <- cr_select(
+  canregs, inci > 250, mort < 200,
+  years = 2020:2022, by_year = TRUE, year_rule = "all"
+)
+# Population coverage is independent of the metric calculation period
+selected <- cr_select(
+  canregs,
+  all(as.character(2018:2022) %in% pop_years),
+  mi > 0.5,
+  years = 2020:2022, by_year = TRUE, year_rule = "any"
+)
+```
+
+The four population expression variables are `pop` (the original table),
+`pop_years` (unique sorted year labels), `n_pop_years` (label count), and
+`pop_year_range` (lower and upper calendar bounds). These are expression
+variables, not function arguments. Use `setequal(pop_years, ...)` for exact
+coverage, or `all(pop_years %in% ...)` to restrict existing labels to a set.
+A period such as `"2003-2007"` counts as one label, with bounds 2003 and 2007;
+it does not demonstrate complete annual coverage.
+
+Selection returns complete original registry elements. It does not delete
+years outside the evaluation period. Use `cr_filter()` for that operation.
 
 ### Filter rows with `cr_filter()`
 
@@ -338,6 +369,32 @@ same stratum. These functions should be used only after checking that the
 registries use compatible years, age groups, cancer classifications, and
 population definitions.
 
+## Shared data rules
+
+Year and sex identifiers in analytical outputs are character columns. Case
+counts must be finite and non-negative. Absent age rows within observed
+summary strata are completed as zero counts using the population schema.
+Population counts retain missing values during aggregation.
+
+`create_asr()`, `create_age_rate()` and `create_quality()` use the same
+population coverage checks. Incomplete population within a contributing year
+keeps counts available and makes population-dependent rates `NA`, including
+when pooling years. Count-based quality proportions remain available.
+`drop_missing_pop = TRUE` excludes years entirely absent from the population
+table. Its default `FALSE` retains those years.
+
+```{r shared-population-policy, eval=FALSE}
+fbsw <- count_canreg(canregs, drop_missing_pop = FALSE)
+asr <- create_asr(fbsw, year, sex, cancer, show_se = TRUE)
+age_rate <- create_age_rate(fbsw, year, sex, cancer)
+quality <- create_quality(fbsw, year, sex, cancer)
+
+# ASR results retain the event used in their calculation.
+comparisons <- cr_test(asr, reference = reference_asr)
+# Use explicit events for legacy objects without event metadata.
+comparisons <- cr_test(legacy_asr, test = "inci", reference = reference_asr)
+```
+
 ## The complete user workflow
 
 From a user's perspective, the normal sequence is:
@@ -348,7 +405,7 @@ From a user's perspective, the normal sequence is:
 4. call `count_canreg()` to obtain `fbswicd` objects;
 5. calculate rates, quality indicators, age-specific results, and site or
    morphology summaries; and
-6. compare registries or pass the results to a report workflow.
+6. compare registries and assess time trends.
 
 The sample data illustrate the complete path:
 
@@ -362,11 +419,29 @@ c(registry = class(registry)[1], summary = class(summary_object)[1])
 head(asr[c("year", "sex", "cancer", "cr", "asr_cn2000", "asr_wld85")])
 ```
 
-For an audit-oriented workflow, `validate_canreg()` and
-`validate_fbswicd()` are available as optional checks before or after the
-summary step. They return structured issue tables without modifying the input;
-they complement, rather than replace, review of the source data and analysis
-assumptions.
+Use `check_canregs()` before counting to inspect table availability, population
+counts, and population coverage for case years:
+
+```{r registry-check}
+completeness <- check_canregs(canregs)
+head(completeness$coverage)
+head(completeness$issues)
+```
+
+Missing optional `death` counts are warnings. Missing `rks` and invalid
+population counts are errors. Use `validate_cases()` to check individual
+incidence and mortality records:
+
+```{r case-validation}
+incidence_issues <- validate_cases(registry$FBcases, type = "incidence")
+mortality_issues <- validate_cases(registry$SWcases, type = "mortality")
+head(incidence_issues)
+head(mortality_issues)
+```
+
+`validate_population()` checks an individual population table.
+`validate_canreg()` checks a complete registry or collection, and
+`validate_fbswicd()` checks summary objects.
 
 ## Overall and sex-specific summary rows
 

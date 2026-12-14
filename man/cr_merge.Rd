@@ -12,27 +12,34 @@
 \alias{cr_merge.summaries}
 \title{Merge elements from objects of class \code{canregs}, \code{fbswicds}, or \code{asrs}}
 \usage{
-cr_merge(data)
+cr_merge(data, ...)
 
-\method{cr_merge}{canregs}(data)
+\method{cr_merge}{canregs}(data, regicode = NULL, ...)
 
-\method{cr_merge}{fbswicds}(data)
+\method{cr_merge}{fbswicds}(data, regicode = NULL, ...)
 
-\method{cr_merge}{asrs}(data)
+\method{cr_merge}{asrs}(data, ...)
 
-\method{cr_merge}{qualities}(data)
+\method{cr_merge}{qualities}(data, ...)
 
-\method{cr_merge}{age_rates}(data)
+\method{cr_merge}{age_rates}(data, ...)
 
-\method{cr_merge}{site_morps}(data)
+\method{cr_merge}{site_morps}(data, ...)
 
-\method{cr_merge}{checks}(data)
+\method{cr_merge}{checks}(data, ...)
 
-\method{cr_merge}{summaries}(data)
+\method{cr_merge}{summaries}(data, ...)
 }
 \arguments{
 \item{data}{An object with class of \code{canregs}, \code{fbswicds}, \code{asrs},
 \code{qualities}, \code{age_rates}, or \code{summaries}.}
+
+\item{...}{Arguments passed to methods.}
+
+\item{regicode}{Optional scalar identifier for a merged \code{canreg} or
+\code{fbswicd}. By default, six-digit source codes use their common city
+(first four digits plus \code{00}) or province (first two plus \code{0000}).
+Other combinations use \verb{merged:} plus URL-encoded source identifiers.}
 }
 \value{
 An object with merged elements.
@@ -43,10 +50,18 @@ Merge elements from object with class of \code{canregs}, \code{fbswicds}, \code{
 \code{fbswicd}, \code{asr}, \code{quality}, \code{age_rate}, or \code{summary}.
 }
 \details{
-Merged \code{canreg} objects store original registry identifiers in
-\code{source_regicodes}. For multiple sources, the scalar \code{regicode} is
-\verb{merged:} followed by URL-encoded source codes joined with \code{+}. A single
-source retains its identifier. Case-level source identifiers are retained.
+Registry data retain a source \code{regicode} column in every component.
+Raw population retains its original age structure. Counted population is
+completed separately for each input before combining like source strata;
+missing values are retained. \code{source_regicodes} records original sources.
+An inferred administrative code denotes a common parent, not complete
+coverage of that area. Nested merges retain original source identifiers.
+Counted summary group identifiers are recorded in \code{group_regicodes} when
+they differ from original sources and the top-level identifier.
+Repeated raw sources are added without deduplication; their populations
+are completed on the default 19-group schedule before addition.
+ASR event metadata is retained for compatible inputs; mixing incidence
+and mortality ASR inputs causes an error.
 }
 \examples{
 data("canregs")

@@ -42,10 +42,10 @@ cr_replace_na <- function(x) {
 #' @noRd
 #' @keywords internal
 prop <- function(x, fmu, mp = 100, decimal = 2) {
-  numerator <- sum(x, na.rm = TRUE)
-  denominator <- sum(fmu, na.rm = TRUE)
+  numerator <- sum(x)
+  denominator <- sum(fmu)
 
-  if (!is.finite(denominator) || denominator <= 0) {
+  if (!is.finite(numerator) || !is.finite(denominator) || denominator <= 0) {
     return(NA_real_)
   }
 

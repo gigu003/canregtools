@@ -35,15 +35,6 @@
 #' @importFrom dplyr bind_cols
 #' @importFrom dplyr ungroup
 #' @importFrom dplyr dense_rank
-#' @importFrom graphics legend par points
-#' @importFrom graphics lines
-#' @importFrom graphics mtext
-#' @importFrom graphics rect
-#' @importFrom graphics segments
-#' @importFrom graphics text
-#' @importFrom graphics title
-#' @importFrom grDevices hcl.colors
-#' @importFrom grDevices palette
 #' @importFrom purrr compact
 #' @importFrom purrr map
 #' @importFrom purrr map_chr
@@ -64,5 +55,6 @@
 #' @importFrom stats setNames
 #' @importFrom tidyr expand_grid
 #' @importFrom tidyr pivot_wider
+#' @importFrom utils tail
 ## usethis namespace: end
 NULL

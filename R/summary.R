@@ -16,10 +16,15 @@
 #'
 summary.canreg <- function(object, collapse = FALSE, ...) {
   r_vars_inci <- c("sex", "birthda", "inciden", "deathda", "basi", "icd10")
-  object_format <- cr_clean(object)
+  object_format <- list(
+    FBcases = cr_clean(object$FBcases),
+    SWcases = cr_clean(object$SWcases),
+    POP = count_population(object, std_age_breaks(), NULL, "big")
+  )
   fb <- purrr::pluck(object_format, "FBcases")
   sw <- purrr::pluck(object_format, "SWcases")
   pop <- purrr::pluck(object_format, "POP")
+  pop <- overall_population(pop, intersect(c("rks", "death"), names(pop)))
 
   basi <- purrr::pluck(fb, "basi")
   basi2 <- basi[basi %in% 5:7]
@@ -29,8 +34,7 @@ summary.canreg <- function(object, collapse = FALSE, ...) {
   sws <- nrow(sw)
   mv <- round(length(basi2) / fbs * 100, 2)
   dco <- round(length(basi0) / fbs * 100, 2)
-  rks <- sum(purrr::pluck(pop, "rks"))
-  rks <- ifelse(is.na(rks), 0, rks)
+  rks <- sum_population(purrr::pluck(pop, "rks"))
   rks_year <- pop |>
     pull(!!rlang::sym("year")) |>
     unique()
@@ -39,17 +43,26 @@ summary.canreg <- function(object, collapse = FALSE, ...) {
   }
 
   if ("death" %in% names(pop)) {
-    death <- sum(purrr::pluck(pop, "death"))
+    death <- sum_population(purrr::pluck(pop, "death"))
   } else {
-    death <- 0
+    death <- NA_real_
   }
 
   if (is.na(rks) || rks == 0) {
-    inci <- 0
-    mort <- 0
+    inci <- NA_real_
+    mort <- NA_real_
   } else {
-    inci <- round(fbs / rks * 100000, 2)
-    mort <- round(sws / rks * 100000, 2)
+    covered <- population_years(pop)
+    inci <- if (all(component_years(fb, "FBcases") %in% covered)) {
+      round(fbs / rks * 100000, 2)
+    } else {
+      NA_real_
+    }
+    mort <- if (all(component_years(sw, "SWcases") %in% covered)) {
+      round(sws / rks * 100000, 2)
+    } else {
+      NA_real_
+    }
   }
 
   inci_vars <- names(fb)
@@ -110,25 +123,39 @@ summary_for_selection <- function(object) {
     return(summary.canreg(object, collapse = FALSE))
   }
 
+  pop <- count_population(object, std_age_breaks(), NULL, "big")
+  pop <- overall_population(pop, intersect(c("rks", "death"), names(pop)))
   basi <- suppressWarnings(as.integer(fb[["basi"]]))
   fbs <- nrow(fb)
   sws <- nrow(sw)
   mv <- round(sum(basi %in% 5:7) / fbs * 100, 2)
   dco <- round(sum(basi == 0) / fbs * 100, 2)
-  rks <- sum(pop[["rks"]])
-  rks <- ifelse(is.na(rks), 0, rks)
+  rks <- sum_population(pop[["rks"]])
   rks_year <- sort(unique(as.character(pop[["year"]])))
   if (length(rks_year) == 0) {
     rks_year <- 0
   }
-  death <- if ("death" %in% names(pop)) sum(pop[["death"]]) else 0
+  death <- if ("death" %in% names(pop)) {
+    sum_population(pop[["death"]])
+  } else {
+    NA_real_
+  }
 
   if (is.na(rks) || rks == 0) {
-    inci <- 0
-    mort <- 0
+    inci <- NA_real_
+    mort <- NA_real_
   } else {
-    inci <- round(fbs / rks * 100000, 2)
-    mort <- round(sws / rks * 100000, 2)
+    covered <- population_years(pop)
+    inci <- if (all(component_years(fb, "FBcases") %in% covered)) {
+      round(fbs / rks * 100000, 2)
+    } else {
+      NA_real_
+    }
+    mort <- if (all(component_years(sw, "SWcases") %in% covered)) {
+      round(sws / rks * 100000, 2)
+    } else {
+      NA_real_
+    }
   }
 
   inci_vars <- c(

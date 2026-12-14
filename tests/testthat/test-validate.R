@@ -16,10 +16,10 @@ make_valid_canreg <- function() {
     icd10 = c("C34.1", "C50.9")
   )
   population <- data.frame(
-    year = rep(2021L, 4),
-    sex = rep(c(1L, 2L), each = 2),
-    agegrp = factor(rep(c(0, 5), 2)),
-    rks = c(1000L, 900L, 950L, 850L)
+    year = rep(2021L, 38),
+    sex = rep(c(1L, 2L), each = 19),
+    agegrp = rep(c(0, 1, seq(5, 85, 5)), 2),
+    rks = rep(1000L, 38)
   )
 
   as_canreg(
@@ -52,9 +52,9 @@ test_that("merged registries satisfy the scalar identifier contract", {
   b$regicode <- "B+1"
   regs <- structure(list(a = a, b = b), class = c("canregs", "list"))
   merged <- cr_merge(regs)
-  expect_identical(merged$regicode, "merged:TEST+B%2B1")
+  expect_identical(merged$regicode, "merged:B%2B1+TEST")
   expect_equal(nrow(validate_canreg(merged)), 0L)
-  expect_identical(merged$source_regicodes, c("TEST", "B+1"))
+  expect_identical(merged$source_regicodes, c("B+1", "TEST"))
   nested <- cr_merge(structure(
     list(merged = merged),
     class = c("canregs", "list")
@@ -95,10 +95,10 @@ test_that("validate_population detects invalid and duplicate strata", {
 
   expect_setequal(
     unique(result$rule),
-    c("valid_sex", "nonnegative", "duplicate_stratum")
+    c("valid_sex", "nonnegative", "duplicate_stratum", "age_schedule")
   )
   duplicate_rows <- result$row[result$rule == "duplicate_stratum"]
-  expect_setequal(duplicate_rows, c(1L, 5L))
+  expect_setequal(duplicate_rows, c(1L, nrow(population)))
 })
 
 test_that("validate_population accepts inclusive period labels", {
@@ -196,4 +196,15 @@ test_that("validate_fbswicd preserves optional component semantics", {
 
   expect_equal(unique(result$rule), "summary_coverage")
   expect_equal(unique(result$severity), "warning")
+})
+
+test_that("merged source strata validate separately", {
+  inputs <- canregs[1:2] |> structure(class = c("canregs", "list"))
+  counted <- cr_merge(count_canreg(inputs))
+  issues <- validate_fbswicd(counted)
+  expect_equal(nrow(issues[issues$rule == "duplicate_stratum", ]), 0L)
+  expect_equal(nrow(issues[issues$rule == "registry_identifier", ]), 0L)
+  counted$pop$regicode[[1]] <- "UNKNOWN"
+  issues <- validate_fbswicd(counted)
+  expect_equal(any(issues$rule == "registry_identifier"), TRUE)
 })

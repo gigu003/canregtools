@@ -2,15 +2,16 @@
 % Please edit documentation in R/ls_vars.R
 \name{ls_attrs}
 \alias{ls_attrs}
-\title{list built-in attributes name used in \code{cr_reframe()}}
+\title{List available grouping attributes used in \code{cr_reframe()}}
 \usage{
 ls_attrs()
 }
 \value{
-A character vector.
+A character vector of the same grouping codes listed by
+\code{ls_vars("reframe")}, including valid custom dictionaries.
 }
 \description{
-list built-in attributes name used in \code{cr_reframe()}
+List available grouping attributes used in \code{cr_reframe()}
 }
 \examples{
 ls_attrs()

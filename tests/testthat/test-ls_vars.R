@@ -1,8 +1,5 @@
-test_that("ls_attrs lists built-in reframe attributes", {
-  expect_equal(
-    ls_attrs(),
-    c("registry", "region", "area_type", "province", "city")
-  )
+test_that("ls_attrs lists the same available groups as ls_vars", {
+  expect_equal(ls_attrs(), ls_vars("reframe")$code)
 })
 
 test_that("ls_vars returns documented variable dictionaries", {
@@ -77,6 +74,7 @@ test_that("reframe discovery follows project changes and deletions without writi
   withr::local_options(canregtools.dict_dir = project_a)
   cr_map(c("410103" = "high"), attr = "hdi")
   expect_contains(ls_vars("reframe")$code, "hdi")
+  expect_contains(ls_attrs(), "hdi")
   files <- ls_dict_files(full.names = TRUE)
   before <- tools::md5sum(files)
   ls_vars("reframe")

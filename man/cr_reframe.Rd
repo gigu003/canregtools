@@ -25,6 +25,14 @@ Reframed canregs or fbswicds.
 \description{
 Reframe data of class canregs or fbswicds
 }
+\details{
+For counted inputs, each group is aggregated and its code is
+stored in the \code{regicode} column of summary, population and site/morphology
+tables. Original registry codes remain in \code{source_regicodes} and exclusion
+records. Multiple stratifications produce overlapping summaries; include
+\code{regicode} when calculating indicators after \code{\link[=cr_merge]{cr_merge()}} to keep groups
+separate.
+}
 \examples{
 # list reframe vars that could be used in `strat` parameter
 ls_vars("reframe")
